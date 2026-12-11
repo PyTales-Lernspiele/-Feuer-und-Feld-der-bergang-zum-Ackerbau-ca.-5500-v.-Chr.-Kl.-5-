@@ -7,7 +7,10 @@ const panel = document.querySelector('#panel');
 const saveKey = 'pytales:feuer-und-feld:vier-tage:1';
 const draftKey = saveKey + ':figur';
 const motionKey = saveKey + ':bewegung';
-const artPath = (name) => './bilder/neu/' + name + '.webp';
+function artPath(name) {
+  const version = name === 'ankunft-ina-ufer' || name === 'ankunft-ina-hang' ? '?v=2' : '';
+  return './bilder/neu/' + name + '.webp' + version;
+}
 const objects = [
   {
     id: 'stein',

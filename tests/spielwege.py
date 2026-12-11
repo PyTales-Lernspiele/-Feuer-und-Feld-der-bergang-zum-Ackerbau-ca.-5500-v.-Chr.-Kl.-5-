@@ -205,6 +205,13 @@ def play_scenario(browser, devices, mode, i):
         seq.append(key)
         check_view(page, key)
         found_name = found_name or name in page.locator("main").inner_text()
+        if key == "ina-ankunft":
+            figure = page.locator(".scene-figure")
+            image_name = "ankunft-ina-" + case.path + ".webp"
+            image_url = figure.locator("img").get_attribute("src")
+            assert image_url.split("?")[0].endswith("/" + image_name), (key, image_url)
+            expect(figure.locator("img")).to_have_attribute("alt", figure.locator("figcaption").inner_text())
+            page.screenshot(path=str(ART / f"{mode}-ankunft-ina-{case.path}.png"), animations="disabled")
         if i in (0, 2):
             act(page, page.locator(".source-button"), touch)
             links = page.locator("dialog .source-link")

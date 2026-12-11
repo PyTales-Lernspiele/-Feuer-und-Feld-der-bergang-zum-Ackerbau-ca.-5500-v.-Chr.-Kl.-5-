@@ -305,18 +305,18 @@ export function sceneFor(id, s) {
       return chapter(
         2,
         'Vormittag',
-        'In Meras Haus',
+        'Bei Meras Haus',
         'Was auf dem Brett liegt',
         bank ? 'ankunft-ina-ufer' : 'ankunft-ina-hang',
         bank
-          ? 'Ina wischt den Schlamm vom Fuß. Euer Korn ist trocken angekommen.'
-          : 'Vor dem trockenen Brett spürst du die Korbgriffe noch in deinen Händen.',
+          ? 'Außen klebt Schlamm am Korb. Gemeinsam hebt ihr den trockenen Kornbeutel heraus.'
+          : 'Nach dem langen Hangweg macht ihr vor Meras Haus eine Pause. Der Korb ist trocken geblieben.',
         ['pottery', 'store'],
         [
           bank
-            ? 'Am Bach sank Inas Fuß in den Schlamm. Du hast beide Korbgriffe gepackt. Das Tuch ist trocken geblieben. Ina schabt jetzt mit einem Span den Schlamm von ihren Fersen.'
-            : 'Vom langen Weg am Hang tun dir die Arme weh. Als Ina den Korb abstellt, zeichnen sich die Griffe noch in deinen Handflächen ab. Eure Füße sind trocken.',
-          'Das Brett ist voll mit Meras kleinen Töpfen. Sie hebt einen nach dem anderen in deinen Schoß. Unter dem letzten liegt ein Käfer. Mera bläst ihn weg. „So, ' +
+            ? 'Am Bach ist euch der Korb in den Schlamm gerutscht. Jetzt hebt ihr den Beutel heraus. Du drehst ihn um. Sogar unten ist das Tuch trocken. „Gut, dass du den zweiten Griff erwischt hast“, sagt Ina.'
+            : 'Vor Meras Haus setzt ihr den Korb ab. Vom Hang her hört ihr noch den Bach. „Der kurze Weg klingt jetzt gut“, sagst du. Ina lacht und deutet auf den trockenen Korb. „Für den hier war unser Weg genau richtig.“',
+          'Drinnen ist das Brett voll mit Meras kleinen Töpfen. Sie hebt einen nach dem anderen in deinen Schoß. Unter dem letzten liegt ein Käfer. Mera bläst ihn weg. „So, ' +
             name +
             '. Hier schläft euer Korn.“',
         ],

@@ -19,7 +19,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in index.html spiel.js erzaehlung.js uebungen.js funde.js styles.css uebungen.css; do
+          for file in index.html spiel.js erzaehlung.js uebungen.js funde.js styles.css uebungen.css bilder/neu/ankunft-ina-{ufer,hang}.webp; do
             curl --fail --silent --show-error --retry 3 "${BASE_URL}${file}?stand=${GITHUB_SHA}" --output "$RUNNER_TEMP/online"
             cmp "$file" "$RUNNER_TEMP/online"
           done
