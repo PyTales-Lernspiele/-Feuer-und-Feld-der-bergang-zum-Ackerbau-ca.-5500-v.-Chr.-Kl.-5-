@@ -1,289 +1,606 @@
-'use strict';
+import { sceneFor } from './erzaehlung.js';
+import { mountExercise } from './uebungen.js';
+import { archaeology } from './funde.js';
 
 const game = document.querySelector('#game');
 const panel = document.querySelector('#panel');
-const saveKey = 'pytales:' + story.title;
-let history = [];
-let view = 'cover';
-let earlierEdition = false;
-let previousPicture;
-let previousChapter;
+const saveKey = 'pytales:feuer-und-feld:vier-tage:1';
+const draftKey = saveKey + ':figur';
+const motionKey = saveKey + ':bewegung';
+const artPath = (name) => './bilder/neu/' + name + '.webp';
+const objects = [
+  {
+    id: 'stein',
+    type: 'Werkzeug',
+    title: 'Der Mahlstein',
+    source: 'grinding',
+    description:
+      'Die Mulde ist glatt. Nio legt den kleinen Reibstein genau dort ab, wo deine Hand ihn findet.',
+  },
+  {
+    id: 'hasel',
+    type: 'Sammelfrucht',
+    title: 'Der Haselzweig',
+    source: 'gather',
+    description:
+      'Unter den Blättern klappert es. Ela schüttelt den Zweig noch einmal. Eine Nuss fällt dir vor die Füße.',
+  },
+  {
+    id: 'topf',
+    type: 'Gefäß',
+    title: 'Der Saattopf',
+    source: 'storedGrain',
+    description:
+      'Zwei Linien laufen um den Bauch des Topfes. Auch im Halbdunkel spürst du die Rillen mit dem Daumen.',
+  },
+];
 
-function element(tag, text, className) {
+const icons = {
+  book: '<path d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1Zm0 0v15"/>',
+  arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  out: '<path d="M6 17 18 5M7 5h11v11"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
+  path: '<circle cx="5" cy="16" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 16h7c4 0 4-6 0-6h-3c-3 0-3-5 0-5h6"/>',
+  layers: '<path d="m2 8 10-5 10 5-10 5-10-5Zm1 5 9 5 9-5M4 18l8 4 8-4"/>',
+  marker: '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/>',
+  expand: '<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>',
+  back: '<path d="m10 5-7 7 7 7M4 12h16"/>',
+};
+function icon(key) {
+  const box = document.createElement('span');
+  box.className = 'icon';
+  box.setAttribute('aria-hidden', 'true');
+  box.innerHTML =
+    '<svg focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+    icons[key] +
+    '</svg>';
+  return box;
+}
+function el(tag, cls, text) {
   const node = document.createElement(tag);
-  if (text) node.textContent = text;
-  if (className) node.className = className;
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
   return node;
 }
-
-function button(label, style, action) {
-  const node = element('button', label, style);
+function btn(label, cls, action, glyph) {
+  const node = el('button', cls, label);
   node.type = 'button';
-  node.addEventListener('click', action);
+  if (glyph) node.append(icon(glyph));
+  if (action) node.addEventListener('click', action);
   return node;
 }
-
-function heading(tag, text) {
-  const title = element(tag, text);
-  title.tabIndex = -1;
-  return title;
+function photo(id, alt, cls = '') {
+  const img = el('img', cls);
+  img.src = artPath(id);
+  img.alt = alt;
+  return img;
 }
-
-function destination(choice, path) {
-  if (earlierEdition && choice.previousTarget) return choice.previousTarget;
-  if (!choice.target.startsWith('schluss-')) return choice.target;
-  const branch = path.find(item => story.routeEndings[item.scene]);
-  if (branch) return story.routeEndings[branch.scene];
-  const secondLife = path.some(item => item.scene === story.endingRouteScene);
-  return 'ende-' + ((secondLife ? 2 : 0) + Number(choice.target.slice(-1)));
-}
-
-function available(choice, path) {
-  return !choice.requires || path.some(item => item.scene === choice.requires);
-}
-
-function currentKey() {
-  const last = history.at(-1);
-  if (!last || view === 'result') return last?.scene || 'start';
-  return destination(story.scenes[last.scene].choices[last.pick], history);
-}
-
-function persist() {
-  try { localStorage.setItem(saveKey, JSON.stringify({history, view, edition: 2, earlierEdition})); } catch { /* Play continues without storage. */ }
-}
-
-function restore() {
+function read(key) {
   try {
-    const saved = JSON.parse(localStorage.getItem(saveKey));
-    if (!saved || !['scene', 'result', 'ending'].includes(saved.view) || !Array.isArray(saved.history)) return;
-    const oldBranchVisited = saved.history.some(item => /^weg-(?:[3-9]|1[01])(?:-|$)/.test(item?.scene));
-    earlierEdition = saved.earlierEdition === true || (!saved.edition && oldBranchVisited);
-    let key = 'start';
-    const prior = [];
-    for (const item of saved.history) {
-      if (item.scene !== key || !Number.isInteger(item.pick)) return;
-      const choice = story.scenes[key]?.choices[item.pick];
-      if (!choice || !available(choice, prior)) return;
-      prior.push(item);
-      key = destination(choice, prior);
-    }
-    if (saved.view === 'result' && !saved.history.length) return;
-    if (saved.view === 'ending' && !story.endings[key]) {
-      if (!story.scenes[key]) return;
-      saved.view = 'scene'; // Earlier releases ended at what is now the second act.
-    }
-    if (saved.view === 'scene' && !story.scenes[key]) return;
-    history = saved.history;
-    view = saved.view;
-  } catch { /* Missing or obsolete save. */ }
+    return JSON.parse(localStorage.getItem(key));
+  } catch {
+    return null;
+  }
 }
-
-function openPanel(title, content) {
-  panel.querySelector('h2').textContent = title;
-  panel.querySelector('#panelBody').replaceChildren(...content);
+let storageOK = true;
+function write(key, data) {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+  } catch {
+    storageOK = false;
+  }
+}
+function restore() {
+  const v = read(saveKey);
+  if (
+    v?.version !== 1 ||
+    typeof v.name !== 'string' ||
+    !v.name.trim() ||
+    !['ina', 'ela'].includes(v.bond) ||
+    !Array.isArray(v.cards) ||
+    !v.exercise
+  )
+    return null;
+  try {
+    return sceneFor(v.id, v)?.title ? v : null;
+  } catch {
+    return null;
+  }
+}
+let state = restore();
+let view = 'cover';
+let opener;
+const dayNames = ['Der Regen', 'Die Suche', 'Dein Wort', 'Am Mahlstein'];
+function modal(label, title, ...nodes) {
+  if (!panel.open) opener = document.activeElement;
+  document.querySelector('#panel-label').textContent = label;
+  document.querySelector('#panel-title').textContent = title;
+  document.querySelector('#panel-body').replaceChildren(...nodes);
   if (!panel.open) panel.showModal();
+  panel.scrollTop = 0;
+  panel.querySelector('.close').focus({ preventScroll: true });
 }
-
+panel.querySelector('.close').onclick = () => panel.close();
+panel.addEventListener('close', () => {
+  if (opener?.isConnected) opener.focus({ preventScroll: true });
+});
+panel.addEventListener('click', (e) => {
+  if (e.target !== panel) return;
+  const r = panel.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) panel.close();
+});
+function cite(key, expanded = false) {
+  const item = archaeology[key];
+  const box = el('details', 'citation');
+  box.open = expanded;
+  box.append(el('summary', '', item.title), el('p', '', item.find), el('p', 'fiction', item.fiction));
+  const link = el('a', 'source-link', item.source.author + ' · ' + item.source.title);
+  link.href = item.source.url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  const pin = el('p', 'reference', item.source.journal + '. ' + item.location);
+  box.append(link, pin);
+  if (item.source.textUrl && item.source.textUrl !== link.href) {
+    const copy = el('a', 'copy-link', 'Zweiter Zugang zur Quelle ↗');
+    copy.href = item.source.textUrl;
+    copy.target = '_blank';
+    copy.rel = 'noopener noreferrer';
+    box.append(copy);
+  }
+  return box;
+}
 function showSources() {
-  const entries = story.sources.map(([publisher,title,url,note]) => {
-    const row = element('li');
-    const link = element('a', publisher + ' · ' + title);
-    link.href = url;
-    row.append(link, element('p', note));
-    return row;
+  const intro = el(
+    'p',
+    '',
+    'Das Dorf, die Namen und die Erlebnisse in diesen vier Tagen sind erfunden. Die Zeichnungen zeigen, wie es ausgesehen haben könnte. In diesen Arbeiten kannst du die Funde selbst ansehen.',
+  );
+  modal(
+    'Archäologie',
+    'Funde hinter der Geschichte',
+    intro,
+    ...Object.keys(archaeology).map((k) => cite(k)),
+    el(
+      'p',
+      'reference',
+      'Die Szenen und Objektbilder wurden für Feuer und Feld mit KI-Unterstützung gestaltet. Die interaktiven Zeichnungen wurden für die Übungen angefertigt.',
+    ),
+  );
+}
+function showObject(o) {
+  const pic = photo('objekt-' + o.id, o.title, 'object-large');
+  const personal = state ? '„Schau mal, ' + state.name + '.“ ' : '';
+  modal(
+    'Alltagskarte · ' + o.type,
+    o.title,
+    pic,
+    el('p', 'reading', personal + o.description),
+    cite(archaeology[o.source] ? o.source : 'grain', true),
+  );
+}
+function notebook() {
+  const content = [];
+  if (state) {
+    content.push(el('h3', 'book-part', 'Unterwegs mit ' + state.name));
+    const list = el('ol', 'log');
+    for (const card of state.cards) {
+      const row = el('li');
+      row.append(
+        el('small', 'eyebrow', 'Tag ' + card.day),
+        el('strong', '', card.title),
+        el('p', '', card.text),
+      );
+      list.append(row);
+    }
+    content.push(list);
+  }
+  content.push(el('h3', 'book-part', 'Alltagskarten'));
+  for (const o of objects) content.push(btn(o.title, 'book-link', () => showObject(o), 'out'));
+  content.push(btn('Archäologische Quellen', 'book-link', showSources, 'out'));
+  modal('Deine Sammlung', 'Fundbuch', ...content);
+}
+function help() {
+  const motion = el('input');
+  motion.type = 'checkbox';
+  motion.id = 'reduce-motion';
+  motion.checked = document.body.classList.contains('still');
+  motion.addEventListener('change', () => {
+    document.body.classList.toggle('still', motion.checked);
+    write(motionKey, motion.checked);
   });
-  const list = element('ul');
-  list.append(...entries);
-  openPanel('Quellen & Spielwelt', [element('p', story.role), element('p','Die Figuren und ihre Gespräche sind erfunden. Die eigens illustrierten Szenen sind Rekonstruktionen.'),list]);
+  const label = el('label', 'motion');
+  label.append(motion, document.createTextNode('Animationen ausschalten'));
+  modal(
+    'Spielhilfe',
+    'So spielst du',
+    el(
+      'p',
+      '',
+      'Wähle, wem du hilfst. Im Speicher und auf der Karte kannst du Stellen antippen. Beim Korn kannst du jede Handvoll zurücknehmen, bis du deine Verteilung bestätigst.',
+    ),
+    el(
+      'p',
+      '',
+      'Mit Tab erreichst du alle Knöpfe. Mit Eingabe oder Leertaste wählst du sie aus. Bei der Wahl deiner Beziehung bewegst du dich auch mit den Pfeiltasten. Escape schließt ein offenes Fenster.',
+    ),
+    el(
+      'p',
+      '',
+      'Dein Spielstand liegt in diesem Browser. Vom Titelbild aus kannst du weiterspielen. Im Fundbuch findest du deine Absprachen und die Quellen.',
+    ),
+    label,
+  );
 }
+document.body.classList.toggle('still', read(motionKey) === true);
+document.querySelector('#home').onclick = (e) => {
+  e.preventDefault();
+  go('cover');
+};
+document.querySelector('#fundbuch').append(icon('book'), document.createTextNode('Fundbuch'));
+document.querySelector('#fundbuch').onclick = notebook;
+document.querySelector('#hilfe').onclick = help;
+document.querySelector('#credits').onclick = showSources;
 
-function journal() {
-  const list = element('ol');
-  for (const item of history) {
-    const scene = story.scenes[item.scene];
-    const choice = scene.choices[item.pick];
-    const row = element('li');
-    row.append(element('strong',choice.label), element('p',choice.result || story.scenes[choice.target]?.text || story.endings[choice.target]?.text));
-    list.append(row);
+function go(nextView, focus = true) {
+  view = nextView;
+  game.replaceChildren();
+  delete game.dataset.scene;
+  if (view === 'cover') renderCover();
+  if (view === 'setup') renderSetup();
+  if (view === 'play') renderScene();
+  if (!storageOK)
+    game.prepend(
+      el(
+        'p',
+        'storage-note',
+        'Dein Browser kann hier nicht speichern. Du kannst im offenen Fenster weiterspielen.',
+      ),
+    );
+  if (focus) {
+    const heading = game.querySelector('h1');
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
-  if (!history.length) return element('p','Deine erste Entscheidung steht noch aus.');
-  return list;
 }
-
-function plate(index, animatePicture) {
-  const figure = element('figure', '', 'plate');
-  const img = element('img');
-  img.src = 'bilder/szene-' + index + '.webp';
-  img.alt = story.images[index];
-  img.width = 512;
-  img.height = 512;
-  img.className = 'illustration';
-  const caption = element('figcaption');
-  caption.append(element('span', story.images[index]));
-  const enlarge = button('Vergrößern', 'picture-button', () => {
-    const full = img.cloneNode();
-    full.className = 'full-picture';
-    openPanel('Szenenbild', [full, element('p', story.images[index])]);
+function startAgain() {
+  if (!state) return go('setup');
+  modal(
+    'Neuer Spielweg',
+    'Eine neue Figur beginnen?',
+    el('p', '', 'Sobald du deine neue Figur bestätigst, ersetzt sie den Spielstand von ' + state.name + '.'),
+    btn(
+      'Figur anlegen',
+      'primary',
+      () => {
+        panel.close();
+        go('setup');
+      },
+      'arrow',
+    ),
+    btn('Zurück', 'text-button', () => panel.close()),
+  );
+}
+function lightbox(id, caption) {
+  modal('Szenenbild', caption, photo(id, caption, 'full-picture'));
+}
+function rain() {
+  const layer = el('div', 'rain');
+  layer.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 17; i++) {
+    const drop = el('i');
+    drop.style.setProperty('--pos', ((i * 29 + 4) % 100) + '%');
+    drop.style.setProperty('--wait', -i * 0.43 + 's');
+    drop.style.setProperty('--speed', 2.4 + (i % 4) * 0.38 + 's');
+    layer.append(drop);
+  }
+  return layer;
+}
+function renderCover() {
+  const hero = el('section', 'hero');
+  const visual = photo(
+    'hero',
+    'Ein Bach führt zu strohgedeckten Häusern. Im offenen Eingang leuchtet ein Feuer.',
+    'hero-img',
+  );
+  visual.fetchPriority = 'high';
+  hero.append(visual, el('div', 'hero-shade'), rain());
+  const copy = el('div', 'hero-copy');
+  const eyebrow = el('p', 'eyebrow hero-label');
+  eyebrow.append(el('span', 'gold-rule'), document.createTextNode('Mitteleuropa · um 5300 v. Chr.'));
+  const title = el('h1', 'hero-title', 'Feuer ');
+  title.append(el('em', '', 'und Feld'));
+  copy.append(
+    eyebrow,
+    title,
+    el(
+      'p',
+      'hero-intro',
+      'Dein kleiner Bruder hat Hunger. In seiner Hand liegen die Körner für die nächste Saat.',
+    ),
+  );
+  const actions = el('div', 'hero-actions');
+  actions.append(
+    btn(
+      state ? 'Weiterspielen' : 'Abenteuer beginnen',
+      'primary hero-action',
+      () => go(state ? 'play' : 'setup'),
+      'arrow',
+    ),
+  );
+  if (state) actions.append(btn('Neu beginnen', 'hero-secondary', startAgain));
+  copy.append(actions);
+  const meta = el('div', 'hero-meta');
+  const tag = el('span');
+  tag.append(
+    icon(state ? 'marker' : 'sun'),
+    document.createTextNode(
+      state ? state.name + ' · Tag ' + sceneFor(state.id, state).day : 'Vier Spieltage',
+    ),
+  );
+  const tag2 = el('span');
+  tag2.append(icon('path'), document.createTextNode('Zwei Spielwege'));
+  meta.append(tag, tag2);
+  copy.append(meta);
+  const caption = btn(
+    'Die Siedlung am Bach',
+    'hero-caption',
+    () => lightbox('hero', 'Die Siedlung am Bach'),
+    'expand',
+  );
+  hero.append(copy, caption);
+  const section = el('section', 'objects');
+  const heading = el('div', 'section-heading');
+  const marker = el('p', 'eyebrow green-label');
+  marker.append(el('span', 'gold-rule'), document.createTextNode('Aus dem Fundbuch'));
+  heading.append(marker, el('h2', '', 'Dinge aus deinem Dorf'));
+  const cards = el('div', 'object-grid');
+  for (const o of objects) {
+    const card = btn('', 'object-card', () => showObject(o));
+    const text = el('span', 'object-copy');
+    text.append(el('span', 'eyebrow', o.type), el('span', 'object-title', o.title));
+    card.append(photo('objekt-' + o.id, '', 'object-thumb'), text, icon('out'));
+    cards.append(card);
+  }
+  section.append(heading, cards);
+  game.append(hero, section);
+}
+function renderSetup() {
+  const wrap = el('article', 'setup spread');
+  const frame = el('figure', 'scene-figure setup-image');
+  frame.append(
+    photo('mahlstein', 'Nio sitzt neben dem Mahlstein und dem Topf mit zwei Linien.'),
+    el('figcaption', '', 'Am Mahlstein · Vor dem Frühstück'),
+  );
+  const form = el('form', 'setup-form');
+  const label = el('label', 'field', 'Wie heißt du im Dorf?');
+  label.htmlFor = 'player-name';
+  const input = el('input');
+  input.type = 'text';
+  input.id = 'player-name';
+  input.name = 'name';
+  input.maxLength = 28;
+  input.required = true;
+  input.autocomplete = 'off';
+  input.placeholder = 'Dein Name';
+  const saved = read(draftKey) || {};
+  input.value = typeof saved.name === 'string' ? saved.name : '';
+  const group = el('fieldset');
+  group.append(el('legend', 'field', 'Wer kennt dich besonders gut?'));
+  for (const [id, title, detail] of [
+    ['ina', 'Ina, die Nachbarin', 'Ihr flickt und tragt zusammen Töpfe.'],
+    ['ela', 'Ela, deine große Schwester', 'Ihr kennt die Haselsträucher am Waldrand.'],
+  ]) {
+    const radio = el('input');
+    radio.type = 'radio';
+    radio.value = id;
+    radio.name = 'bond';
+    radio.required = true;
+    radio.checked = saved.bond === id;
+    const option = el('label', 'bond');
+    const portrait = photo(id === 'ina' ? 'ina' : 'hasel', '', 'bond-place');
+    const words = el('span');
+    words.append(el('strong', '', title), el('small', '', detail));
+    option.append(radio, portrait, words);
+    group.append(option);
+  }
+  form.addEventListener('input', () => {
+    input.setCustomValidity('');
+    write(draftKey, { name: input.value, bond: form.elements.bond.value });
   });
-  caption.append(enlarge);
-  figure.append(img, caption);
-  if (animatePicture && previousPicture !== undefined && previousPicture !== index && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const previous = element('img', '', 'previous-picture');
-    previous.alt = '';
-    previous.setAttribute('aria-hidden', 'true');
-    previous.src = 'bilder/szene-' + previousPicture + '.webp';
-    figure.append(previous);
-    previous.addEventListener('animationend', () => previous.remove(), {once:true});
+  const send = btn('Ins Dorf gehen', 'primary', null, 'arrow');
+  send.type = 'submit';
+  form.append(
+    el('p', 'eyebrow green-label', 'Vor dem ersten Tag'),
+    el('h1', '', 'Deine Figur'),
+    label,
+    input,
+    group,
+    send,
+    btn('Zum Titelbild', 'text-button', () => go('cover')),
+  );
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = input.value.trim();
+    if (!name) {
+      input.setCustomValidity('Gib deiner Figur einen Namen.');
+      input.reportValidity();
+      return;
+    }
+    const bond = form.elements.bond.value;
+    state = {
+      version: 1,
+      id: 'fruehstueck',
+      name,
+      bond,
+      exercise: {},
+      cards: [
+        {
+          day: 1,
+          title: bond === 'ina' ? 'Inas Hände' : 'Mit Ela am Waldrand',
+          text:
+            bond === 'ina'
+              ? 'Ina reicht dir den ersten Topf. „Den kannst du im Dunkeln erkennen, ' + name + '.“'
+              : '„Wenn die Nüsse fallen, hörst du sie zuerst, ' + name + '“, sagt Ela.',
+        },
+      ],
+    };
+    write(saveKey, state);
+    write(draftKey, null);
+    go('play');
+  });
+  wrap.append(frame, form);
+  game.append(wrap);
+}
+function sceneNav(sc) {
+  const bar = el('div', 'scene-nav');
+  bar.append(btn('Titelbild', 'back-btn', () => go('cover'), 'back'));
+  const days = el('ol', 'day-strip');
+  days.setAttribute('aria-label', 'Deine vier Spieltage');
+  for (let i = 1; i <= 4; i++) {
+    const item = el('li', i <= sc.day ? 'reached' : '', 'Tag ' + i);
+    if (i === sc.day) {
+      item.setAttribute('aria-current', 'step');
+      item.title = dayNames[i - 1];
+    }
+    days.append(item);
   }
-  previousPicture = index;
-  return figure;
-}
-
-function go(next) {
-  view = next;
-  persist();
-  render(true);
-}
-
-function actTitle(chapter) {
-  if (chapter <= 2 || (chapter === 3 && !history.some(item => item.scene === 'weg-2'))) return story.acts[0];
-  const second = history.some(item => item.scene === story.endingRouteScene);
-  if (chapter <= 11) return story.acts[second ? 2 : 1];
-  if (chapter <= 14) return story.acts[3];
-  return story.acts[chapter <= 16 ? 4 : 5];
-}
-
-function chapterCount() { return earlierEdition ? 9 : story.chapters; }
-
-function showJournal() {
-  const subject = element('p',story.goal,'journal-goal');
-  const log = journal();
-  const content = [subject,log];
-  if (earlierEdition) {
-    content.push(button('Am früheren Abzweig weiterspielen', 'primary', () => {
-      const gate = history.findIndex(item => story.scenes[item.scene]?.choices[item.pick].previousTarget);
-      if (gate < 0) return;
-      openConfirmation(gate);
-    }));
-  }
-  openPanel('Dein Spielweg',content);
-}
-
-function openConfirmation(gate) {
-  const body = panel.querySelector('#panelBody');
-  body.replaceChildren(element('p','Deine bisherigen Entscheidungen bis zur Wahl des Lebenswegs bleiben erhalten. Die späteren Kapitel spielst du in der erweiterten Fassung erneut.'),
-    button('Erweiterte Kapitel beginnen','primary',()=>{
-      history = history.slice(0,gate+1);
-      earlierEdition = false;
-      panel.close();
-      go('scene');
-    }),button('Zurück zum Spielweg','quiet',showJournal));
-}
-
-function toolbar(chapter) {
-  const bar = element('div','','toolbar');
-  const progress = element('div','','progress');
-  progress.setAttribute('aria-label','Kapitel ' + chapter + ' von ' + chapterCount());
-  for (let i=1; i<=chapterCount(); i++) progress.append(element('span','',i<=chapter?'on':''));
-  bar.append(progress,button('Dein Spielweg','quiet',showJournal));
+  bar.append(days);
   return bar;
 }
-
-function recall(scene) {
-  const before = view === 'result' ? history.slice(0,-1) : history;
-  for (const item of before.slice().reverse()) {
-    const memory = scene.recalls[item.scene + ':' + item.pick];
-    if (memory) return memory;
+function cardPatch(choice, sc) {
+  Object.assign(state, choice.patch || {});
+  if (choice.card) state.cards.push({ ...choice.card, day: sc.day });
+  state.id = choice.next;
+  write(saveKey, state);
+  go('play');
+}
+function sourceStrip(keys) {
+  const bar = el('div', 'source-strip');
+  const b = btn('Funde zu dieser Szene', 'source-button', () => {
+    modal(
+      'Fundbuch · Diese Szene',
+      'Woher wissen wir das?',
+      ...keys.filter((k) => archaeology[k]).map((k) => cite(k, true)),
+    );
+  });
+  b.prepend(icon('book'));
+  bar.append(b);
+  return bar;
+}
+function endingObjects() {
+  const data = state.exercise.gefaesse;
+  if (!data) return;
+  const block = el('div', 'last-bowls');
+  block.append(el('h3', '', 'So stehen deine Gefäße am Mahlstein'));
+  const row = el('div', 'bowl-row');
+  for (const [key, label] of [
+    ['food', 'Essen'],
+    ['store', 'Vorrat'],
+    ['seed', 'Saat'],
+  ]) {
+    const count = data[key];
+    const part = el('div', 'bowl-part');
+    const bowl = el('span', 'bowl-image ' + key);
+    bowl.style.setProperty('--amount', (count / 6) * 77 + '%');
+    bowl.setAttribute('aria-hidden', 'true');
+    bowl.append(el('i'));
+    part.append(bowl, el('strong', '', label), el('small', '', count + ' Handvoll'));
+    row.append(part);
   }
+  block.append(row);
+  return block;
 }
-
-function barTitle(body, title, chapter) {
-  const subtitle = element('p', actTitle(chapter), 'story-act');
-  body.insertBefore(subtitle,title);
-}
-
-function render(focus = false) {
-  game.replaceChildren();
-  const layout = element('div','','layout');
-  const body = element('article');
-  let art = 0;
-  let title;
-  let chapter;
-  if (view === 'cover') {
-    art = story.coverArt;
-    layout.classList.add('hero');
-    title = heading('h1',story.title);
-    body.append(element('p',story.period,'kicker'),title,element('p',story.subtitle,'subtitle'),
-      element('p',story.intro,'copy'),element('p',story.goal,'role'),button('Spiel beginnen →','primary',()=>go('scene')));
-  } else if (view === 'ending') {
-    art = story.endArt;
-    const ending = story.endings[currentKey()];
-    title = heading('h1', ending.title);
-    body.append(element('p',story.title + ' · Epilog','kicker'),title,element('p',ending.text,'copy'));
-    for (const item of history) {
-      const echo = story.afterword?.[item.scene + ':' + item.pick];
-      if (echo) body.append(element('p',echo,'context'));
-    }
-    const log = element('details');
-    log.append(element('summary','Deinen Weg nachlesen'),journal());
-    body.append(log,button('Anderen Weg spielen →','primary',()=>{history=[]; earlierEdition=false; go('scene');}));
+function renderScene() {
+  const sc = sceneFor(state.id, state);
+  game.dataset.scene = state.id;
+  const shell = el('article', 'scene-shell');
+  shell.append(sceneNav(sc));
+  const body = el('div', sc.exercise ? 'workbench' : 'spread scene-spread');
+  const text = el('div', 'scene-text');
+  text.append(
+    el('p', 'eyebrow green-label', 'Tag ' + sc.day + ' · ' + sc.time + ' · ' + sc.place),
+    el('h1', '', sc.title),
+  );
+  for (const line of sc.paragraphs) text.append(el('p', 'narration', line));
+  if (sc.exercise) {
+    body.append(text);
+    const task = el('div', 'exercise-host');
+    body.append(task);
+    mountExercise(
+      task,
+      sc.exercise,
+      state,
+      (draft) => {
+        state.exercise[sc.exercise] = draft;
+        write(saveKey, state);
+      },
+      (result) => {
+        state.exercise[sc.exercise] = result;
+        if (sc.exercise === 'karte')
+          state.cards.push({
+            title: result.path === 'hang' ? 'Der Hangweg' : 'Der Uferweg',
+            text: state.name + ' hat den ' + (result.path === 'hang' ? 'Hangweg' : 'Uferweg') + ' gewählt.',
+            day: sc.day,
+          });
+        if (sc.exercise === 'speicher') {
+          const traces = {
+            boden: 'die Wasserlinie im Lehm',
+            korb: 'den feuchten Korb',
+            brett: 'das trockene Brett',
+          };
+          state.cards.push({
+            title: 'Die Spur im Speicher',
+            text: state.name + ' hat Nio ' + traces[result.active] + ' gezeigt.',
+            day: sc.day,
+          });
+        }
+        if (sc.exercise === 'gefaesse') {
+          state.cards.push({
+            title: 'Sechs Handvoll',
+            text:
+              state.name +
+              ' hat das Korn verteilt. In der Essschale liegen ' +
+              result.food +
+              ' Handvoll, im Vorratstopf ' +
+              result.store +
+              ' und im Saattopf ' +
+              result.seed +
+              '.',
+            day: sc.day,
+          });
+        }
+        state.id = sc.next;
+        write(saveKey, state);
+        go('play');
+      },
+    );
   } else {
-    const key = currentKey();
-    const scene = story.scenes[key];
-    chapter = earlierEdition && scene.chapter > 11 ? scene.chapter-8 : scene.chapter;
-    game.append(toolbar(chapter));
-    art = scene.art;
-    title = heading('h1',scene.title);
-    body.append(element('p','Kapitel ' + chapter + ' / ' + chapterCount() + ' · ' + scene.place,'kicker'),title);
-    if (!earlierEdition) barTitle(body, title, chapter);
-    const memory = recall(scene);
-    if (memory) {
-      const previous = element('aside','','memory');
-      previous.append(element('small','Aus deinem Spielweg'),element('p',memory));
-      body.append(previous);
+    const id = sc.image;
+    const figure = el('figure', 'scene-figure');
+    const img = photo(id, sc.caption);
+    const frame = btn('', 'picture-detail', () => lightbox(id, sc.caption));
+    frame.setAttribute('aria-label', 'Szenenbild vergrößern');
+    frame.append(img, icon('expand'));
+    figure.append(frame, el('figcaption', '', sc.caption));
+    if (sc.ending) figure.append(endingObjects());
+    body.append(figure, text);
+    if (sc.choices?.length) {
+      const choices = el('div', 'choices');
+      for (const choice of sc.choices)
+        choices.append(btn(choice.label, 'choice', () => cardPatch(choice, sc), 'arrow'));
+      text.append(choices);
     }
-    body.append(element('p',(earlierEdition && scene.previousText) || scene.text,'copy'));
-    if (view === 'scene') {
-      scene.choices.forEach((choice,pick)=>{
-        if (!available(choice,history)) return;
-        const option = button(choice.label,'choice',()=>{
-          history.push({scene:key,pick});
-          go(choice.immediateEnd ? 'ending' : choice.immediate ? 'scene' : 'result');
-        });
-        if (choice.requires) option.title = 'Durch deine frühere Entscheidung verfügbar';
-        const arrow = element('span','→','arrow');
-        arrow.setAttribute('aria-hidden','true');
-        option.append(arrow);
-        body.append(option);
-      });
-    } else {
-      const chosen = scene.choices[history.at(-1).pick];
-      const result = element('div','','result');
-      const motif = element('span','','outcome-object');
-      motif.setAttribute('aria-hidden','true');
-      result.append(motif,element('strong',chosen.label),element('p',chosen.result));
-      const isEnd = Boolean(story.endings[destination(chosen,history)]);
-      body.append(result,button(isEnd?'Zum Epilog →':'Weiter →','primary',()=>go(isEnd?'ending':'scene')));
+    if (sc.ending) {
+      const actions = el('div', 'ending-actions');
+      actions.append(
+        btn('Meinen Weg nachlesen', 'primary', notebook, 'book'),
+        btn('Anderen Weg spielen', 'text-button', startAgain),
+      );
+      text.append(actions);
     }
-    const note = element('details');
-    note.append(element('summary','Historischer Hintergrund'),element('p',scene.note));
-    body.append(note);
   }
-  layout.dataset.stage = view;
-  if (chapter && chapter !== previousChapter) layout.classList.add('chapter-arrival');
-  previousChapter = chapter;
-  layout.append(plate(art, view === 'scene'),body);
-  game.append(layout);
-  if (focus) {
-    window.scrollTo(0,0);
-    const target = view === 'result' ? body.querySelector('.result') : title;
-    target.tabIndex = -1;
-    target.focus({preventScroll:true});
-    if (view === 'result') target.scrollIntoView({block:'nearest'});
-  }
+  shell.append(body, sourceStrip(sc.sources));
+  game.append(shell);
 }
-
-document.querySelector('#sources').addEventListener('click',showSources);
-panel.querySelector('.close').addEventListener('click',()=>panel.close());
-restore();
-render();
+go('cover', false);

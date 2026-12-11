@@ -1,14 +1,54 @@
 <!doctype html>
 <html lang="de">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#183e42">
-<title>Feuer und Feld · PyTales</title>
-<link rel="stylesheet" href="styles.css">
-<script src="story.js" defer></script><script src="spiel.js" defer></script>
-</head>
-<body style="--accent:#365641;--foil:#ecc888">
-<header><div class="mast"><span class="mark" aria-hidden="true">✣</span> PyTales <span class="division">Geschichtsspiele</span></div><button class="quiet" id="sources">Quellen &amp; Spielwelt</button></header>
-<main id="game"></main>
-<dialog id="panel" aria-labelledby="panelTitle"><button class="quiet close" autofocus>Schließen</button><h2 id="panelTitle"></h2><div id="panelBody"></div></dialog>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f1e7" />
+    <meta
+      name="description"
+      content="Vier Tage in der Jungsteinzeit. Spiele dein eigenes historisches Abenteuer um zwei Geschwister, einen Mahlstein und die nächste Saat."
+    />
+    <title>Feuer und Feld · PyTales Geschichtsspiele</title>
+    <link rel="icon" href="aehre.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="uebungen.css" />
+    <script type="module" src="spiel.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#game">Zum Spiel</a>
+    <header class="masthead">
+      <div class="mast-inner">
+        <a class="brand" id="home" href="./" aria-label="PyTales – zum Titelbild">
+          <img src="aehre.svg" width="38" height="38" alt="" /><span>PyTales</span>
+        </a>
+        <span class="division">Geschichtsspiele</span>
+        <nav aria-label="Spielmenü">
+          <button id="fundbuch" class="nav-button" type="button"></button>
+          <button
+            id="hilfe"
+            class="nav-button round"
+            type="button"
+            aria-label="Spielhilfe"
+            title="Spielhilfe"
+          >
+            ?
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main id="game" tabindex="-1"></main>
+    <noscript>Zum Spielen brauchst du JavaScript. Schalte es für diese Seite ein und lade sie neu.</noscript>
+    <footer class="footer">
+      <span>PyTales · Geschichtsspiele</span
+      ><button type="button" id="credits">Quellen &amp; Bildnachweise</button>
+    </footer>
+    <dialog id="panel" aria-labelledby="panel-title">
+      <div class="dialog-head">
+        <span class="eyebrow" id="panel-label"></span
+        ><button class="close" type="button" aria-label="Schließen" autofocus>×</button>
+      </div>
+      <h2 id="panel-title"></h2>
+      <div id="panel-body"></div>
+    </dialog>
+  </body>
+</html>
