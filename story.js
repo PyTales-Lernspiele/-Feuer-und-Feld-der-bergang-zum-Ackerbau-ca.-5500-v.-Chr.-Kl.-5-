@@ -415,7 +415,7 @@ const story = {
       "chapter": 14,
       "place": "Mitteleuropa",
       "title": "Der trockene Hang",
-      "art": 2,
+      "art": 6,
       "text": "Monate später stehst du zwischen grünen und reifen Halmen. Ob dein Bruder im Winter mahlen kann, hängt jetzt am Tag des Schnitts. Oben rascheln schon die reifen Halme. Weiter unten steht das Korn noch grün, während sich Wolken sammeln.",
       "note": "Sicheleinsätze aus Feuerstein zeigen mitunter Glanzspuren vom Schneiden kieselsäurehaltiger Pflanzen.",
       "choices": [
@@ -486,7 +486,7 @@ const story = {
       "chapter": 12,
       "place": "Mitteleuropa",
       "title": "Die Wand aus Lehm",
-      "art": 0,
+      "art": 12,
       "text": "Der erste Saatkorb hat einen Platz. Doch beim nächsten Regen läuft es an einer anderen Wand herein. Der Schutz muss für das ganze Haus taugen. Lehm löst sich aus dem Geflecht. Bevor die neue Wand trocknet, müssen die Körbe aus dem Spritzwasser.",
       "note": "Befunde von Pfosten und gebranntem Hüttenlehm helfen bei der Rekonstruktion früher Häuser. Viele Einzelheiten bleiben unsicher.",
       "choices": [
