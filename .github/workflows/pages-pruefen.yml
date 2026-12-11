@@ -1,0 +1,36 @@
+name: Öffentliches Spiel prüfen
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  spielwege:
+    name: Spielwege auf GitHub Pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      BASE_URL: https://pytales-lernspiele.github.io/-Feuer-und-Feld-der-bergang-zum-Ackerbau-ca.-5500-v.-Chr.-Kl.-5-/
+    steps:
+      - uses: actions/checkout@v4
+      - name: Veröffentlichte Dateien mit dem Checkout vergleichen
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in index.html spiel.js erzaehlung.js uebungen.js funde.js styles.css uebungen.css; do
+            curl --fail --silent --show-error --retry 3 "${BASE_URL}${file}?stand=${GITHUB_SHA}" --output "$RUNNER_TEMP/online"
+            cmp "$file" "$RUNNER_TEMP/online"
+          done
+      - name: Browsersteuerung einrichten
+        run: python -m pip install playwright
+      - name: Mit Tastatur und Touch durch beide Dorfwege spielen
+        run: python tests/spielwege.py --browser /usr/bin/google-chrome --alle-mengen
+      - name: Berichte und Spielbilder aufbewahren
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spieltest-pages
+          path: test-results/
+          retention-days: 14
