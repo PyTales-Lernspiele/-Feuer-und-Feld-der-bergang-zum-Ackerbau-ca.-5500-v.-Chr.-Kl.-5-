@@ -1,6 +1,7 @@
-import { sceneFor } from './erzaehlung.js';
-import { mountExercise } from './uebungen.js';
-import { archaeology } from './funde.js';
+import { sceneFor } from './erzaehlung.js?v=3';
+import { filledJar, mountExercise } from './uebungen.js?v=3';
+import { archaeology, evidenceCards } from './funde.js?v=3';
+import { discovery } from './dorf.js?v=3';
 
 const game = document.querySelector('#game');
 const panel = document.querySelector('#panel');
@@ -8,8 +9,7 @@ const saveKey = 'pytales:feuer-und-feld:vier-tage:1';
 const draftKey = saveKey + ':figur';
 const motionKey = saveKey + ':bewegung';
 function artPath(name) {
-  const version = name === 'ankunft-ina-ufer' || name === 'ankunft-ina-hang' ? '?v=2' : '';
-  return './bilder/neu/' + name + '.webp' + version;
+  return './bilder/neu/' + name + '.webp?v=3';
 }
 const objects = [
   {
@@ -181,12 +181,55 @@ function showObject(o) {
     cite(archaeology[o.source] ? o.source : 'grain', true),
   );
 }
+function checkFinds() {
+  const cards = evidenceCards(state);
+  const saved = state.exercise.funde;
+  const index = cards[saved?.index] ? saved.index : 0;
+  const card = cards[index];
+  const last = index === cards.length - 1;
+  const box = el('div', 'evidence');
+  const illustration = photo(card.image, '', 'evidence-art');
+  const answers = el('div', 'choices');
+  const reply = el('p', 'discovery-feedback');
+  reply.setAttribute('role', 'status');
+  const next = btn(
+    last ? 'Zum Mahlstein zurück' : 'Nächster Fund',
+    'primary',
+    () => {
+      if (last) delete state.exercise.funde;
+      else state.exercise.funde = { index: index + 1 };
+      write(saveKey, state);
+      if (last) panel.close();
+      else checkFinds();
+    },
+    'arrow',
+  );
+  const source = cite(card.source);
+  function answer(i) {
+    const solved = i === card.answer;
+    for (const [j, button] of Array.from(answers.children).entries())
+      button.setAttribute('aria-pressed', String(i === j));
+    next.hidden = !solved;
+    source.hidden = !solved;
+    reply.textContent = solved ? card.reason : card.hint + ' Wähle noch einmal.';
+    state.exercise.funde = { index, selected: i };
+    write(saveKey, state);
+  }
+  card.lines.forEach((text, i) => answers.append(btn(text, 'choice', () => answer(i))));
+  box.append(illustration, answers, reply, next, source);
+  next.hidden = source.hidden = true;
+  if ([0, 1].includes(saved?.selected)) answer(saved.selected);
+  modal('Spurensuche · ' + (index + 1) + ' von ' + cards.length, 'Welche Aussage belegt der Fund?', box);
+}
 function notebook() {
   const content = [];
   if (state) {
     content.push(el('h3', 'book-part', 'Unterwegs mit ' + state.name));
     const list = el('ol', 'log');
-    for (const card of state.cards) {
+    const cards = [...state.cards];
+    const scene = sceneFor(state.id, state);
+    if (scene.ending) cards.push({ day: 4, title: scene.title, text: scene.paragraphs[0] });
+    for (const card of cards) {
       const row = el('li');
       row.append(
         el('small', 'eyebrow', 'Tag ' + card.day),
@@ -219,7 +262,7 @@ function help() {
     el(
       'p',
       '',
-      'Wähle, wem du hilfst. Im Speicher und auf der Karte kannst du Stellen antippen. Beim Korn kannst du jede Handvoll zurücknehmen, bis du deine Verteilung bestätigst.',
+      'Untersuche den Speicher und wähle einen Weg auf der Karte. Bei Mera vergleichst du Töpfe. Mit Ela suchst du Nüsse. Deine Aufteilung des Korns kannst du dir merken und mit einer anderen vergleichen.',
     ),
     el(
       'p',
@@ -268,9 +311,22 @@ function go(nextView, focus = true) {
 }
 function startAgain() {
   if (!state) return go('setup');
+  const replay = [];
+  if (sceneFor(state.id, state).ending) {
+    replay.push(
+      el(
+        'p',
+        '',
+        'Du kannst mit ' + state.name + ' noch einmal wählen. Ab da ersetzt dein neuer Weg den alten.',
+      ),
+      btn('Korn anders verteilen', 'book-link', () => rewind('gefaesse'), 'back'),
+      btn('Dorfweg neu wählen', 'book-link', () => rewind('aufbruch'), 'back'),
+    );
+  }
   modal(
     'Neuer Spielweg',
-    'Eine neue Figur beginnen?',
+    replay.length ? 'Wo willst du wieder anfangen?' : 'Eine neue Figur beginnen?',
+    ...replay,
     el('p', '', 'Sobald du deine neue Figur bestätigst, ersetzt sie den Spielstand von ' + state.name + '.'),
     btn(
       'Figur anlegen',
@@ -284,8 +340,67 @@ function startAgain() {
     btn('Zurück', 'text-button', () => panel.close()),
   );
 }
+function rewind(point) {
+  // Ältere Spielstände haben noch keine Karte für die Suche bei Mera oder Ela.
+  const { version, name, bond, breakfast, exercise, cards, route } = state;
+  if (point === 'aufbruch') {
+    state = {
+      version,
+      name,
+      bond,
+      breakfast,
+      id: 'aufbruch',
+      exercise: { speicher: exercise.speicher },
+      cards: cards.slice(0, 3), // Beziehung, Frühstück, Spur im Speicher
+    };
+  } else {
+    const { food, store, seed } = exercise.gefaesse;
+    state = {
+      version,
+      name,
+      bond,
+      breakfast,
+      id: route + '-schalen',
+      route,
+      promise: state.promise,
+      exercise: {
+        speicher: exercise.speicher,
+        karte: exercise.karte,
+        dorf: exercise.dorf,
+        gefaesse: { food, store, seed, comparison: { food, store, seed } },
+      },
+      cards: cards.slice(0, -2), // Verteilung und Einlösen der Absprache werden neu gespielt
+    };
+  }
+  write(saveKey, state);
+  panel.close();
+  go('play');
+}
 function lightbox(id, caption) {
-  modal('Szenenbild', caption, photo(id, caption, 'full-picture'));
+  const viewport = el('div', 'picture-window');
+  viewport.setAttribute('role', 'group');
+  viewport.setAttribute('aria-label', 'Szenenbild');
+  const picture = photo(id, caption, 'full-picture');
+  viewport.append(picture);
+  const help = el('small', '', 'Mit Finger oder Pfeiltasten verschieben.');
+  help.hidden = true;
+  const bar = el('div', 'zoom-bar');
+  const zoom = btn('Details vergrößern', 'text-button', () => {
+    const active = viewport.classList.toggle('magnified');
+    zoom.textContent = active ? 'Ganzes Bild' : 'Details vergrößern';
+    help.hidden = !active;
+    if (active) {
+      viewport.tabIndex = 0;
+      viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+      viewport.scrollTop = (viewport.scrollHeight - viewport.clientHeight) / 2;
+      viewport.focus({ preventScroll: true });
+    } else {
+      viewport.removeAttribute('tabindex');
+      viewport.scrollTo(0, 0);
+    }
+  });
+  bar.append(zoom, help);
+  modal('Szenenbild', caption, bar, viewport);
 }
 function rain() {
   const layer = el('div', 'rain');
@@ -319,7 +434,9 @@ function renderCover() {
     el(
       'p',
       'hero-intro',
-      'Dein kleiner Bruder hat Hunger. In seiner Hand liegen die Körner für die nächste Saat.',
+      state
+        ? resumeText()
+        : 'Dein kleiner Bruder hat Hunger. In seiner Hand liegen die Körner für die nächste Saat.',
     ),
   );
   const actions = el('div', 'hero-actions');
@@ -342,7 +459,12 @@ function renderCover() {
     ),
   );
   const tag2 = el('span');
-  tag2.append(icon('path'), document.createTextNode('Zwei Spielwege'));
+  tag2.append(
+    icon('path'),
+    document.createTextNode(
+      state?.route ? (state.route === 'ina' ? 'Mit Ina' : 'Mit Nio und Ela') : 'Zwei Spielwege',
+    ),
+  );
   meta.append(tag, tag2);
   copy.append(meta);
   const caption = btn(
@@ -367,6 +489,23 @@ function renderCover() {
   }
   section.append(heading, cards);
   game.append(hero, section);
+}
+function resumeText() {
+  const scene = sceneFor(state.id, state);
+  const { speicher, dorf, gefaesse } = state.exercise;
+  if (scene.ending) return 'Zurück am Mahlstein · ' + scene.title;
+  if (scene.exercise === 'speicher')
+    return 'Im Vorratshaus · ' + (speicher?.seen?.length || 0) + ' von 3 Stellen untersucht';
+  if (scene.exercise === 'gefaesse') {
+    const { food = 0, store = 0, seed = 0 } = gefaesse || {};
+    return scene.place + ' · ' + (food + store + seed) + ' von 6 Handvoll verteilt';
+  }
+  if (scene.discovery)
+    return state.route === 'ina'
+      ? 'Bei Mera · ' +
+          (dorf?.pot === 'pech' ? 'Der geflickte Topf ist gefunden' : 'Suche den geflickten Topf')
+      : 'Unter den Haseln · ' + (dorf?.picked?.length || 0) + ' von 2 Funden im Tuch';
+  return scene.place + ' · ' + scene.title;
 }
 function renderSetup() {
   const wrap = el('article', 'setup spread');
@@ -474,6 +613,19 @@ function sceneNav(sc) {
 function cardPatch(choice, sc) {
   Object.assign(state, choice.patch || {});
   if (choice.card) state.cards.push({ ...choice.card, day: sc.day });
+  if (sc.discovery) {
+    const pots = state.route === 'ina';
+    state.cards.push({
+      day: sc.day,
+      title: pots ? 'Die schwarze Spur' : 'Unter dem Laub',
+      text: pots
+        ? '„Du hast ihn erkannt, ' +
+          state.name +
+          '!“ Mera hat den Topf mit dem geflickten Riss vom Brett genommen. Jetzt ist Platz für euer Korn.'
+        : state.name +
+          ' und Nio haben die leeren Schalen liegen lassen. Im grünen Tuch trägt Ela die ganzen Nüsse nach Hause.',
+    });
+  }
   state.id = choice.next;
   write(saveKey, state);
   go('play');
@@ -504,10 +656,7 @@ function endingObjects() {
   ]) {
     const count = data[key];
     const part = el('div', 'bowl-part');
-    const bowl = el('span', 'bowl-image ' + key);
-    bowl.style.setProperty('--amount', (count / 6) * 77 + '%');
-    bowl.setAttribute('aria-hidden', 'true');
-    bowl.append(el('i'));
+    const bowl = filledJar(key, count);
     part.append(bowl, el('strong', '', label), el('small', '', count + ' Handvoll'));
     row.append(part);
   }
@@ -592,12 +741,21 @@ function renderScene() {
       const choices = el('div', 'choices');
       for (const choice of sc.choices)
         choices.append(btn(choice.label, 'choice', () => cardPatch(choice, sc), 'arrow'));
+      if (sc.discovery) {
+        text.append(
+          discovery(state, choices.firstElementChild, artPath, (draft) => {
+            state.exercise.dorf = draft;
+            write(saveKey, state);
+          }),
+        );
+      }
       text.append(choices);
     }
     if (sc.ending) {
       const actions = el('div', 'ending-actions');
       actions.append(
         btn('Meinen Weg nachlesen', 'primary', notebook, 'book'),
+        btn('Was belegen die Funde?', 'text-button', checkFinds),
         btn('Anderen Weg spielen', 'text-button', startAgain),
       );
       text.append(actions);

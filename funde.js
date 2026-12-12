@@ -89,7 +89,8 @@ export const archaeology = {
   pottery: {
     title: 'Ein Topf bekommt ein zweites Leben',
     find: 'In Altscherbitz lagen Töpfe und Schalen im alten Brunnen. Einige Gefäße hatten Risse. Jemand hatte sie mit schwarzem Birkenpech geflickt.',
-    fiction: 'Welche Schale deiner Familie gehört und wem sie etwas verspricht, erzählt nur unser Spiel.',
+    fiction:
+      'Meras Topf und ihre Schnüre haben wir uns ausgedacht. Am Pech im Riss erkennst du, wie so eine Reparatur aussehen konnte.',
     source: tegel,
     location: 'Altscherbitz, Brunnen A, Abb. 6A–B und Absatz über die geflickten Gefäße nach Abb. 6.',
   },
@@ -111,3 +112,58 @@ export const archaeology = {
       'Abschnitt „Agriculture evolving: the interplay of cultural behaviour and plant genetics“, Absatz vor Punkt 1 zur Aussaat aus der vorigen Ernte.',
   },
 };
+
+// Pro Karte steht eine belegte Aussage einem Detail aus der Familie gegenüber.
+export function evidenceCards(state) {
+  const withIna = state.route === 'ina';
+  return [
+    {
+      image: 'objekt-stein',
+      source: 'grinding',
+      answer: 1,
+      lines: [
+        'Nio hat am Morgen die letzten Körner vom Stein genommen.',
+        'In einem Grab lagen eine Reibplatte und eine Schale zusammen.',
+      ],
+      hint: 'Die Steine bleiben erhalten. Kann man ihnen ansehen, wer einmal Hunger hatte?',
+      reason: 'In Vedrovice wurden beide Dinge im selben Grab gefunden. Nio haben wir erfunden.',
+    },
+    withIna
+      ? {
+          image: 'topf-pech',
+          source: 'pottery',
+          answer: 0,
+          lines: [
+            'Menschen flickten Risse im Ton mit Birkenpech.',
+            'Mera hob in ihrem geflickten Topf Schnüre auf.',
+          ],
+          hint: 'Schau auf die dunkle Linie im Ton. Was könnte davon heute noch zu sehen sein?',
+          reason:
+            'An Gefäßen aus Altscherbitz blieb das Pech im Riss erhalten. Was Mera im Topf aufhebt, gehört zu unserem Spiel.',
+        }
+      : {
+          image: 'objekt-hasel',
+          source: 'gather',
+          answer: 0,
+          lines: [
+            'Im Brunnen von Altscherbitz lagen Reste von Haselnüssen.',
+            'Ela und Nio sammelten die Haselnüsse in einem grünen Tuch.',
+          ],
+          hint: 'Wer die Nüsse gesammelt hat und wie, wissen wir heute nicht mehr.',
+          reason:
+            'Im Brunnen blieben Pflanzenreste erhalten. Das grüne Tuch und die Kinder gehören zu unserem Spiel.',
+        },
+    {
+      image: 'objekt-topf',
+      source: 'storedGrain',
+      answer: 1,
+      lines: [
+        'Die Körner im Vorratsgefäß von Pokrovnik waren für die nächste Saat bestimmt.',
+        'Im Vorratsgefäß von Pokrovnik lagen verkohlte Getreidekörner.',
+      ],
+      hint: 'Du hast selbst Korn aufgeteilt. Sehen die Körner fürs Frühstück anders aus als die zum Säen?',
+      reason:
+        'Die verkohlten Körner zeigen, dass jemand Getreide im Gefäß aufbewahrte. Ob es zum Essen oder zum Säen gedacht war, bleibt offen.',
+    },
+  ];
+}

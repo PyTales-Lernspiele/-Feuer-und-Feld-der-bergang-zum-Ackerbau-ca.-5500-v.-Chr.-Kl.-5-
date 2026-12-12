@@ -94,6 +94,26 @@
 .ff-pin.ff-visited:not([aria-pressed='true'])::before {
   background: #4a6651;
 }
+.ff-exercise .ff-cut .ff-pin {
+  transform: translate(-50%, -100%);
+}
+.ff-tip {
+  position: absolute;
+  top: 37px;
+  width: 100%;
+  height: calc(10px + 7cqi);
+}
+.ff-tip::before {
+  content: '';
+  display: block;
+  margin: auto;
+  width: 0;
+  border: 6px solid transparent;
+  border-top: 9px solid #8e482f;
+}
+.ff-visited .ff-tip::before {
+  border-top-color: #284f43;
+}
 .ff-exercise .ff-readout {
   margin: 0.8rem 0;
   padding: 0.65rem 0.85rem;
@@ -139,6 +159,7 @@
 }
 .ff-map-label {
   font-family: Georgia, serif;
+  font-size: 19px;
   font-style: italic;
   fill: #394732;
   stroke: #e1d8ae;
@@ -147,7 +168,7 @@
   paint-order: stroke;
 }
 .ff-water-name {
-  fill: #587369;
+  fill: #365951;
 }
 .ff-road.ff-selected {
   stroke: #925033;
@@ -199,8 +220,12 @@
   border-radius: 5px 5px 0 0;
 }
 .ff-scoop svg {
-  width: 60px;
-  height: 40px;
+  display: block;
+  width: 108px;
+  height: auto;
+}
+.ff-scoop .ff-hand {
+  transform-origin: 38px 49px;
 }
 .ff-supply {
   font-size: 0.94rem;
@@ -311,10 +336,51 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+.ff-saved {
+  color: #4e6046;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ff-compare {
+  display: flex;
+  gap: 0.45rem;
+}
+.ff-exercise .ff-compare button {
+  border: 1px solid #788571;
+  padding: 0.55rem 0.7rem;
+  border-radius: 4px;
+  min-height: 44px;
+  font-size: 0.91rem;
+  font-weight: 700;
+}
+.ff-compare button:not(:disabled):hover {
+  background: #e2e8d6;
+}
+.ff-exercise .ff-compare button:disabled {
+  color: #625e51;
+  border-color: #bcb3a0;
+  cursor: default;
+}
 .ff-exercise {
   container-type: inline-size;
 }
+@container (max-width: 550px) {
+  .ff-map-label {
+    font-size: 26px;
+    stroke-width: 6px;
+  }
+}
 @container (max-width: 380px) {
+  .ff-map-label {
+    font-size: 32px;
+  }
+  .ff-compare {
+    width: 100%;
+  }
+  .ff-compare button {
+    flex: 1;
+  }
   .ff-jar-control {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 88px;
@@ -345,10 +411,18 @@
     gap: 0.3rem;
   }
   .ff-scoop svg {
-    width: 40px;
+    width: 80px;
   }
   .ff-dots {
     gap: 3px;
+  }
+}
+@container (max-width: 310px) {
+  .ff-scoop svg {
+    width: 66px;
+  }
+  .ff-supply {
+    font-size: 0.85rem;
   }
 }
 @container (max-width: 290px) {
@@ -360,9 +434,6 @@
   }
   .ff-count {
     grid-column: auto;
-  }
-  .ff-scoop svg {
-    display: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

@@ -152,31 +152,50 @@ function cutaway() {
 function sample(id) {
   const specimens = {
     boden: `
-      <path d="M2 57q30-18 59-15l29 19-30 20-58-4z" fill="#a38e65"/>
-      <path d="M4 62q22-10 45-6t26 9q-13 12-36 11L4 69z" fill="#91aba2"/>
-      <path d="M22 63q12-9 24-9t15 6q0 7-14 10t-24 0q-4-3-1-7Z" fill="#718e88"/>
-      <path d="M26 65q13 6 29-3m-37 7 11 3m24-16 10 1" stroke="#cfdbbf" fill="none" stroke-width="2"/>
-      <g class="ff-investigate"><path d="m93 12-22 8-11 13-13 9q-5 3-3 7 3 4 9 2l16-9 12-9 12-2Z" fill="#c9956e" stroke="#72573c" stroke-width="2"/><path d="m46 44 5 1-3 6m20-20 5 1" fill="none" stroke="#8e694a" stroke-width="1.5"/></g>`,
+      <rect width="100" height="84" fill="#c6b38b"/>
+      <path d="M0 0h100v20L0 30z" fill="#b9a880"/>
+      <path d="m0 22 17-2 14 1 14-4 18 2 14-4 23 1v6L0 34Z" fill="#7e8c7c"/>
+      <path d="m0 31 100-11v8L0 41z" fill="#9d987b"/>
+      <path d="M0 44q26-12 46-12 30-8 54 1v42q-10 6-21 7L0 79z" fill="#b2a081"/>
+      <path d="M8 52q12-9 27-9 7-11 20-12 15-2 24 6 13 9 10 20-4 8-20 11l-22 8c-13 3-32 0-40-7-6-5-5-13 1-17z" fill="#a2aaa0"/>
+      <path d="M34 53c3-10 13-16 24-16 9 0 15 6 13 13-2 10-13 19-25 20-10 1-17-4-15-9z" fill="#6d8179" stroke="#718278" stroke-width="1.3"/>
+      <path d="M36 55q6-13 19-14c8-1 12 3 12 8-1 10-11 17-21 18" fill="none" stroke="#91a69b" stroke-width="1.7" stroke-linecap="round"/>
+      <g class="ff-investigate" fill="none" stroke="#d0d5b9" stroke-width="1.5" stroke-linecap="round"><path d="M15 61q5 7 15 8m28-3q10-2 16-9m4-8 5-2"/></g>
+      <g fill="#898163"><ellipse cx="9" cy="40" rx="2.8" ry="1.3"/><ellipse cx="82" cy="72" rx="4" ry="1.5"/><ellipse cx="20" cy="77" rx="2.3" ry="1.1"/></g>
+      <path d="m6 15 6-1m6-4 5 1m53-6 7-1m6 5 4-1" fill="none" stroke="#cdbb94" stroke-width="2"/>`,
     korb: `
-      <path d="M1 43q26 11 54 3t41-12v47H1Z" fill="#947a50"/>
-      <g fill="none" stroke-linecap="round"><path d="M1 50q41 15 92-10M-2 57q45 14 95-9M-2 64q48 12 96-9M-2 71q53 10 96-8" stroke="#c1a06b" stroke-width="4"/><path d="m9 47 4 35m12-32 4 32m9-32 4 29m12-32 3 32m10-37 4 31m9-38 4 33" stroke="#645d46" stroke-width="3"/></g>
-      <path d="m1 70q38 8 77-7l15 5-2 15H1z" fill="#718577" opacity=".8"/>
-      <g fill="#b89859" stroke="#786749" stroke-width="1.4"><ellipse cx="46" cy="34" rx="8" ry="3.5" transform="rotate(-19 46 34)"/><ellipse cx="51" cy="39" rx="7" ry="3.2" transform="rotate(22 51 39)"/><ellipse cx="42" cy="40" rx="6" ry="3.4"/></g>
-      <path class="ff-investigate" d="m90 12-11 1-17 5-14 7q-6 2-5 6 2 3 9 2l15-3 12-5 13-2z" fill="#c9956e" stroke="#72573c" stroke-width="2"/>`,
+      <rect width="100" height="84" fill="#b3a47d"/>
+      <path d="M-5 32C24 10 67 6 107 20v56H0z" fill="#887b58" stroke="#746948" stroke-width="2"/>
+      <path d="M-4 30c31-20 72-23 111-11" fill="none" stroke="#d3ba88" stroke-width="5"/>
+      <path d="M-3 31c30-18 71-23 109-12" fill="none" stroke="#927c54" stroke-width="1.8" stroke-dasharray="4 6"/>
+      <g class="ff-investigate" stroke-linejoin="round">
+        <path d="M11 41q5-11 14-11 7-10 17-7 11-8 16-2 10-2 15 5 12 3 7 11-2 9-16 10l-39 7z" fill="#a19563"/>
+        <g fill="#bea369" stroke="#766846" stroke-width="1.1">
+          <ellipse cx="27" cy="37" rx="8" ry="4" transform="rotate(-27 27 37)"/><ellipse cx="39" cy="29" rx="8" ry="4" transform="rotate(-8 39 29)"/><ellipse cx="51" cy="25" rx="7" ry="3.8" transform="rotate(18 51 25)"/><ellipse cx="61" cy="31" rx="8" ry="4" transform="rotate(-26 61 31)"/><ellipse cx="71" cy="37" rx="6.4" ry="3.8"/>
+          <ellipse cx="47" cy="34" rx="7.5" ry="4" transform="rotate(-34 47 34)"/><ellipse cx="35" cy="41" rx="7.5" ry="4"/><ellipse cx="56" cy="40" rx="8" ry="3.7" transform="rotate(13 56 40)"/>
+        </g><path d="m23 38 6-3m7-4 7-1m4 5 5-4m6 2 6-3" fill="none" stroke="#ddc691" stroke-width="1.3" stroke-linecap="round"/>
+      </g>
+      <path d="M-2 44q44 14 104-10v52H-2z" fill="#988459" stroke="#6b6549" stroke-width="1.5"/>
+      <g fill="none" stroke-linecap="round">
+        <path d="M-4 52q45 14 106-10M-4 60q46 14 106-10M-4 68q48 14 106-10M-4 76q50 14 106-10" stroke="#c2aa77" stroke-width="4"/>
+        <path d="m9 48 4 38m12-36 4 36m10-36 4 34m11-35 4 34m10-38 4 34m10-39 4 34" stroke="#746a4e" stroke-width="3"/>
+        <path d="M-2 43q46 15 104-10" stroke="#d4b989" stroke-width="4.3"/>
+      </g>
+      <path d="M-2 69q15 7 27 5l11 3 19-3 8 1 18-6 6 1 15-7v23H-2z" fill="#758477" opacity=".8"/>`,
     brett: `
-      <path d="M14 30q34-14 64-4l-3 44q-16 12-48 5z" fill="#a67351" stroke="#68503a" stroke-width="2"/>
-      <path d="M21 53q23 10 54-1m-53 7q24 10 52-1" fill="none" stroke="#edc691" stroke-width="2.7"/>
-      <ellipse cx="46" cy="29" rx="33" ry="12" fill="#b58a62" stroke="#675039" stroke-width="2"/>
-      <ellipse cx="46" cy="29" rx="27" ry="7.5" fill="#755e46"/>
-      <path d="m33 30 7-2 3 1-7 2zm19 1 4-2 4 1-6 2z" fill="#d2af76"/>
-      <path class="ff-investigate" d="m92 3-10 1-16 8-14 7q-7 3-4 7 1 3 8 0l16-6 12-4 9-2z" fill="#c9956e" stroke="#72573c" stroke-width="2"/>`,
+      <rect width="100" height="84" fill="#dad0ac"/>
+      <path d="M-4 59 100 46v38H0z" fill="#ac956e"/>
+      <path d="m4 70 15-2m-6 8 24-3m39-13 19-2m-17 13 12-1" fill="none" stroke="#8a7658" stroke-width="1.8" stroke-linecap="round"/>
+      <ellipse cx="53" cy="71" rx="31" ry="6.3" fill="#918364"/>
+      <path d="M12 30q34-14 70-3l-5 35q-2 11-23 12-22 3-30-5z" fill="#b27c55" stroke="#765c42" stroke-width="1.6"/>
+      <path d="M66 31q9 20-3 41 13-3 15-12l5-32z" fill="#9a684c"/>
+      <path d="M19 48q30 10 61-1m-60 7q28 10 59-1" fill="none" stroke="#eed39c" stroke-width="2.5"/>
+      <ellipse cx="47" cy="30" rx="35" ry="14" fill="#ca9f73" stroke="#755d41" stroke-width="1.8"/>
+      <ellipse cx="47" cy="30" rx="29" ry="9.5" fill="#715d47"/>
+      <path d="M22 33q15-9 36-8 9 0 16 6-16 13-39 8z" fill="#876d50"/>
+      <g class="ff-investigate" fill="#ddbf84" stroke="#a98c59" stroke-width=".7"><path d="M31 34q5-6 12-6-5 4-12 6zm17-2 7-6-2 4-5 2zm9 3q4-5 9-4-4 2-9 4z"/><path d="m42 28 4-2m8 2 3-4" stroke-linecap="round"/></g>`,
   };
-  return drawing(
-    94,
-    84,
-    labels[id][0] + ' aus der Nähe',
-    '<rect width="94" height="84" rx="4" fill="#ded5b4"/>' + specimens[id],
-  );
+  return drawing(100, 84, labels[id][0] + ' aus der Nähe', specimens[id]);
 }
 
 function mountStore(root, old, onChange, onDone) {
@@ -193,10 +212,11 @@ function mountStore(root, old, onChange, onDone) {
   const cue = node('p', 'ff-takeaway', 'Welche Spur möchtest du Nio zeigen? Wähle sie im Bild.');
   const done = nextButton('Nio diese Spur zeigen', () => onDone(save()));
   const pins = [];
+  // The marker points at the upper edge of each object. The area below it is also tappable.
   const positions = [
-    [26.2, 70.5],
-    [40.7, 62.2],
-    [64.5, 47.1],
+    [26.2, 68.5],
+    [40.7, 59],
+    [64.1, 38.5],
   ];
   Object.entries(labels).forEach(([id, [title]], i) => {
     const pin = button('ff-pin', String(i + 1), () => {
@@ -207,6 +227,7 @@ function mountStore(root, old, onChange, onDone) {
     });
     pin.style.left = positions[i][0] + '%';
     pin.style.top = positions[i][1] + '%';
+    pin.append(node('span', 'ff-tip'));
     pin.setAttribute('aria-label', i + 1 + '. ' + title + ' untersuchen');
     figure.append(pin);
     pins.push([id, pin]);
@@ -367,8 +388,10 @@ function terrain(route) {
     <g fill="#415142" stroke="#f4eacc" stroke-width="3">
       <circle cx="133" cy="243" r="6"/><circle cx="${withIna ? 665 : 550}" cy="${withIna ? 110 : 192}" r="6"/>
     </g>
-    <g class="ff-map-label" font-size="16"><text x="50" y="249">Euer Haus</text><text x="640" y="61">Inas Haus</text><text x="570" y="203">Haseln</text></g>
-    <g class="ff-map-label ff-water-name"><text x="360" y="348">Bach</text></g>
+    <g class="ff-map-label" text-anchor="middle">
+      <text x="84" y="172">Euer Haus</text><text x="681" y="44">Inas Haus</text>
+      <text x="662" y="193">Haseln</text><text x="375" y="369" class="ff-water-name">Bach</text>
+    </g>
   `,
   );
 }
@@ -495,28 +518,70 @@ function fillJar(art, spec, count) {
     ),
   );
 }
+export function filledJar(key, count) {
+  const spec = jars.find((item) => item.key === key);
+  const art = jarArt(spec);
+  fillJar(art, spec, count);
+  art.setAttribute('aria-hidden', 'true');
+  return art;
+}
+
+// Both hands belong to the child in the ochre tunic. The pouring arm pivots at the shoulder.
 function handArt() {
   return drawing(
-    74,
-    46,
-    'Eine Hand lässt Körner fallen.',
+    144,
+    90,
+    'Nio kippt Körner aus einer kleinen Schale. Mit der anderen Hand hält er die große Schale fest.',
     `
-    <g class="ff-hand" stroke="#604d3b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M1 6 16 4q10-2 17 0l17 5 10 9q3 4 0 6-2 1-5-1l-9-6-12-2 11 5q6 2 4 6-1 2-8 0l-11-3 6 4q4 3 2 5-2 2-6 0l-9-5-9-4-10 1z" fill="#c69468"/>
-      <path d="m2 5 12-1 5 20-15 2z" fill="#7e8b6c"/><path d="m39 11 9 2 9 7m-22-9 8 2m-23 8 8 2" fill="none"/>
-    </g>
-    <g class="ff-fall" fill="#c9a14d" stroke="#88713e" stroke-width=".8"><ellipse cx="58" cy="28" rx="2.7" ry="1.5" transform="rotate(32 58 28)"/><ellipse cx="54" cy="35" rx="2.7" ry="1.4" transform="rotate(-52 54 35)"/><ellipse cx="63" cy="39" rx="2.6" ry="1.4" transform="rotate(41 63 39)"/></g>
-  `,
+      <rect width="144" height="90" rx="6" fill="#dfd5b9"/>
+      <path d="M0 57q30-11 63-7t81-9v49H0Z" fill="#d2c7a8"/>
+      <g stroke="#554938" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m33 30-1 12 10 7 10-2-2-10z" fill="#c3956e"/>
+        <path d="M29 36q5 7 13 8l7-6 4 7q5 10 4 26l-1 12-39-1 2-26q0-12 10-20z" fill="#b19148"/>
+        <path d="M27 37q5 10 15 12 6-4 10-10m-29 28-2 12m9-14-2 11" fill="none" stroke="#826c41" stroke-width="1.3"/>
+        <path d="M27 19q1-12 16-12 15 0 16 13l-1 5 3 4q.6 1.5-2 2l-2 .4-1.6 5q-2 5-8 4-8-1-12-8-8 1-8-8z" fill="#d5aa80"/>
+        <path d="M24 25q-2-8 1-15Q31-1 46 3q10 1 15 11l.5 4-6-2 2 3-7-2 1 3-8-2 1 3-7-1-1 6-3 3-1 5-4-3-1 2q-4-2-5-8z" fill="#524434"/>
+        <path d="M29 16q2-9 10-10m-2 10q3-8 7-10m1 9q2-5 3-6" fill="none" stroke="#89734e" stroke-width="1.2"/>
+        <path d="M37 24q-3-4-5-.8-1 3 3 5m16-6 4 .5m-4 2.4 2 1m1.4 7.7 2-.3" fill="none" stroke="#805d43" stroke-width="1.3"/>
+        <path d="m49 78 17-2 12 2 8-3 7 2q3 1 1 3l-3 1-5 3-10-1-25 2z" fill="#d5aa80"/>
+        <path d="M43 49q6-4 10 3l5 18 17 4-2 10-24-4q-5-1-7-8l-4-15z" fill="#ab8946"/>
+        <path d="m69 74-1 8m-21-19 2 7" fill="none" stroke="#d7bb79"/>
+      </g>
+      <path d="M0 79q68 2 144-4v15H0z" fill="#b39870"/>
+      <path d="m4 85 10 .2m3 1 16-1m95-2 11-1" stroke="#8f7755" stroke-width="1.4" stroke-linecap="round"/>
+      <g stroke="#71543d" stroke-width="1.7">
+        <path d="M84 73q4 13 22 14 17 1 23-14z" fill="#b57f57"/>
+        <ellipse cx="106" cy="73" rx="22.5" ry="5.6" fill="#7c6147"/>
+        <path d="M87 73q18 5 39-1" fill="none" stroke="#d4ad7e" stroke-width="1.6"/>
+      </g>
+      <g class="ff-hand" stroke="#574938" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M56 59q10-1 18-7l5-6q1-2 3-2l9 .1q3 0 3 2-1 2-4 3l-4 1-4 5q-3 3-7 4L59 69z" fill="#d5aa80"/>
+        <path d="M37 43q6-2 10 5l8 13 13-6 5 9-17 9q-7 3-12-4L32 51q-2-5 5-8z" fill="#b8954f"/>
+        <path d="m65 57 4 8m-28-15 6 10" fill="none" stroke="#ddc284" stroke-width="1.3"/>
+        <path d="m78 35 25 7q-6 10-15 7-7-2-10-14z" fill="#bc875e"/>
+        <ellipse cx="90" cy="39" rx="13.8" ry="3.2" fill="#826443" transform="rotate(16 90 39)"/>
+        <path d="M81 36q9 .2 17 4.7" fill="none" stroke="#dfbd77" stroke-width="2"/>
+        <path d="m78 47 2-4q1-2 4-2l4 .8q2 .7.9 2.5l-5 1.5-2 4" fill="#d5aa80"/>
+      </g>
+      <g class="ff-fall" fill="#d0aa60" stroke="#8c713e" stroke-width=".9">
+        <ellipse cx="104" cy="48" rx="2.6" ry="1.4" transform="rotate(42 104 48)"/>
+        <ellipse cx="106" cy="54" rx="2.7" ry="1.4" transform="rotate(-37 106 54)"/>
+        <ellipse cx="108" cy="61" rx="2.6" ry="1.4" transform="rotate(44 108 61)"/>
+      </g>`,
   );
 }
+
+function readPortions(value, requireFull = false) {
+  if (!jars.every(({ key }) => Number.isInteger(value?.[key]) && value[key] >= 0)) return null;
+  const { food, store, seed } = value;
+  const total = food + store + seed;
+  if (total > 6 || (requireFull && total !== 6)) return null;
+  return { food, store, seed };
+}
+
 function mountJars(root, old, onChange, onDone) {
-  const counts = { food: 0, store: 0, seed: 0 };
-  if (
-    jars.every(({ key }) => Number.isInteger(old[key]) && old[key] >= 0 && old[key] <= 6) &&
-    jars.reduce((sum, { key }) => sum + old[key], 0) <= 6
-  ) {
-    Object.assign(counts, { food: old.food, store: old.store, seed: old.seed });
-  }
+  const counts = readPortions(old) ?? { food: 0, store: 0, seed: 0 };
+  let comparison = readPortions(old.comparison, true);
   const rack = node('div', 'ff-jar-row');
   const scoop = node('div', 'ff-scoop');
   const supply = node('strong', 'ff-supply');
@@ -527,17 +592,33 @@ function mountJars(root, old, onChange, onDone) {
   hand.setAttribute('aria-hidden', 'true');
   scoop.append(hand, supply, dots);
   const status = announce();
-  const footer = node('div', 'ff-footer ff-end');
+  const footer = node('div', 'ff-footer');
+  const compare = node('div', 'ff-compare');
+  const remember = button('ff-remember', 'Aufteilung merken', () => {
+    comparison = { ...counts };
+    save('Die Aufteilung ist gemerkt. Probiere eine andere aus.');
+  });
+  const restore = button('ff-restore', 'Zurückholen', () => {
+    if (!comparison) return;
+    Object.assign(counts, comparison);
+    save('Du hast die gemerkte Aufteilung zurückgeholt.');
+  });
+  compare.append(remember, restore);
   const done = nextButton('So teilen wir das Korn', () => onDone({ ...counts }));
   const items = [];
   function rest() {
     return 6 - counts.food - counts.store - counts.seed;
   }
+  function save(message) {
+    const draft = { ...counts };
+    if (comparison) draft.comparison = comparison;
+    onChange(draft);
+    update(message);
+  }
   function change(key, delta) {
     if ((delta > 0 && rest() === 0) || (delta < 0 && counts[key] === 0)) return;
     counts[key] += delta;
-    onChange({ ...counts });
-    update();
+    save();
     if (
       !document.body.classList.contains('still') &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -545,11 +626,7 @@ function mountJars(root, old, onChange, onDone) {
       hand
         .querySelector('.ff-hand')
         .animate(
-          [
-            { transform: 'translate(0px,0px)' },
-            { transform: 'translate(3px,3px) rotate(4deg)' },
-            { transform: 'translate(0px,0px)' },
-          ],
+          [{ transform: 'rotate(0deg)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(0deg)' }],
           { duration: 395 },
         );
       hand.querySelector('.ff-fall').animate(
@@ -575,15 +652,18 @@ function mountJars(root, old, onChange, onDone) {
     const plus = button('ff-step', '+', () => change(spec.key, 1));
     plus.setAttribute('aria-label', spec.title + ' – eine Handvoll dazugeben');
     ctl.append(minus, count, plus);
-    card.append(title, sub, art, ctl);
+    const saved = node('small', 'ff-saved');
+    card.append(title, sub, art, ctl, saved);
     rack.append(card);
-    items.push({ spec, art, count, minus, plus });
+    items.push({ spec, art, count, minus, plus, saved });
   }
-  function update() {
+  function update(message) {
     const left = rest();
-    for (const { spec, art, count, minus, plus } of items) {
+    for (const { spec, art, count, minus, plus, saved } of items) {
       count.textContent = String(counts[spec.key]);
       count.setAttribute('aria-label', counts[spec.key] + ' Handvoll');
+      saved.hidden = !comparison;
+      if (comparison) saved.textContent = 'Gemerkt ' + comparison[spec.key];
       minus.setAttribute('aria-disabled', String(counts[spec.key] === 0));
       plus.setAttribute('aria-disabled', String(left === 0));
       fillJar(art, spec, counts[spec.key]);
@@ -595,10 +675,12 @@ function mountJars(root, old, onChange, onDone) {
       if (!counts.food)
         line = 'Die Essschale bleibt leer. Was können die Kinder am vierten Morgen stattdessen essen?';
       else if (!counts.seed)
-        line = 'Die Saat bleibt leer. Für die Aussaat braucht ihr später Korn von jemand anderem.';
+        line = counts.store
+          ? 'Der Saattopf ist leer. Wollt ihr einen Teil des Vorrats zum Säen aufheben?'
+          : 'Alles ist fürs Frühstück bestimmt. Woher bekommt ihr Korn für die Aussaat?';
       else if (!counts.store)
         line = 'Essen und Saat sind da. Für die nächsten Tage bleibt kein Korn im Vorratstopf.';
-      else line = 'In jeder Schale liegt Korn. Prüfe, wie viel zum Frühstück und für später bleibt.';
+      else line = 'In jedem Gefäß liegt Korn. Prüfe, wie viel zum Frühstück und für später bleibt.';
     }
     status.textContent =
       [
@@ -608,13 +690,16 @@ function mountJars(root, old, onChange, onDone) {
         left + ' Handvoll übrig.',
       ].join(', ') +
       ' ' +
-      line;
+      (message ?? line);
+    remember.disabled = left > 0;
+    remember.textContent = comparison ? 'Neu merken' : 'Aufteilung merken';
+    restore.hidden = !comparison;
     done.disabled = left > 0;
   }
-  footer.append(done);
+  footer.append(compare, done);
   root.append(
     instruction(
-      'Verteile sechs Handvoll Korn. Spiele mehrere Aufteilungen durch. Auch ein leeres Gefäß ist eine Entscheidung.',
+      'Verteile sechs Handvoll Korn. Du kannst dir eine Aufteilung merken und dann eine andere ausprobieren.',
     ),
     scoop,
     rack,

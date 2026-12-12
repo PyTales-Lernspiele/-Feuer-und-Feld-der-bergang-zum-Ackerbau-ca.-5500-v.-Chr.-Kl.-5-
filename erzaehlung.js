@@ -7,27 +7,52 @@ function chapter(day, time, place, title, image, caption, sources, paragraphs, a
   return { day, time, place, title, image, caption, sources, paragraphs, choices: [], ...action };
 }
 
-function forBreakfast({ food, store, seed }) {
-  const meal =
-    food === 0
-      ? 'Die Essschale ist leer. Nio stellt sie vor dich. „Was essen wir heute?“'
-      : food === 1
-        ? 'Nio teilt die eine Handvoll Mahlkorn zwischen euch. Du hältst beide Hände drunter. Zusammen schiebt ihr den kleinen Stein über die Körner.'
-        : 'Nio holt die Essschale fürs Frühstück und streut etwas Korn auf den Mahlstein. Erst schiebst du den Läufer vor und zurück, dann er.';
+function forBreakfast(s, { food, store, seed }) {
+  let meal;
+  if (!food) {
+    meal =
+      s.route === 'kinder'
+        ? 'Die Essschale ist leer. Nio holt die Nüsse aus Elas Tuch. „Die können wir doch auch auf dem Stein klein machen.“ Er schiebt dir einen Kern zu.'
+        : 'Nio kippt die leere Essschale über dem Stein um. Er schaut dich an. „Fragen wir Ina, ob sie noch etwas von ihrem Fladen hat?“';
+  } else if (s.breakfast === 'teilen') {
+    meal =
+      'Nio öffnet die Faust. „Eins für dich, eins für mich.“ Genau wie am ersten Morgen. ' +
+      (food === 1 ? 'Die eine Handvoll teilt ihr euch.' : 'Diesmal darfst du zuerst mahlen.');
+  } else {
+    meal =
+      'Nio tastet nach den zwei Linien. „Den hier hab ich wiedererkannt!“ Er greift zur Essschale und schüttet ' +
+      (food === 1 ? 'die letzte Handvoll' : 'die erste Handvoll') +
+      ' auf den Stein.';
+  }
   const reserve =
     store === 0
       ? 'Der leere Vorratstopf klingt hohl unter seinem Finger.'
-      : 'Den gefüllten Vorratstopf schiebt er für die nächsten Tage zur Seite.';
-  const sowing =
-    seed === 0
-      ? 'Im Topf mit den zwei Linien liegt kein Saatkorn. „Wo kriegen wir welches her?“, fragt Nio.'
-      : 'Über den Körnern im Topf mit den zwei Linien schließt Nio den Deckel. „Die säen wir.“';
+      : 'Den Vorratstopf schiebt er für die nächsten Tage zur Seite.';
+  let sowing;
+  if (seed === 0) {
+    sowing =
+      store > 0
+        ? '„Der Saattopf ist leer. Wollen wir vom Vorrat etwas fürs Feld aufheben?“'
+        : '„Wir haben keine Saat mehr“, sagst du. Nio nimmt den leeren Topf. „Komm. Wir fragen die anderen.“';
+  } else {
+    sowing =
+      seed === 1
+        ? 'Nio legt den Deckel auf die einzige Handvoll Saat. „Ich will mit dir säen.“'
+        : 'Auf den Saattopf legt Nio den Deckel. „Die Körner kommen in die Erde. Zum Säen weckst du mich, ja?“';
+  }
   return [meal, reserve + ' ' + sowing];
 }
 
 function lastMorning(id, s, grain) {
   const { name, promise } = s;
-  const caption = 'Vierter Morgen am selben Mahlstein. Zwei eingeritzte Linien kennzeichnen den Saattopf.';
+  const captions = {
+    'ende-ina-gehalten':
+      'Ina und Nio am Mahlstein. Hinter ihnen stehen der Krug und die Schale mit dem Weidenring.',
+    'ende-ina-geteilt': 'Vor Nio und Ela liegen ein Becher und eine geknotete Schnur. Ina steht in der Tür.',
+    'ende-kinder-gehalten':
+      'Neben Nio sitzen Tavi und seine kleine Schwester. Auf dem Stein liegen zwei Haselnüsse.',
+    'ende-kinder-geteilt': 'Nio und du entdecken eine letzte Nuss in der Falte des grünen Tuchs.',
+  };
   const endings = {
     'ende-ina-gehalten': [
       promise === 'wasser' ? 'Der Krug am Mahlstein' : 'Ein Ring um die Schale',
@@ -40,7 +65,7 @@ function lastMorning(id, s, grain) {
           '.“',
     ],
     'ende-ina-geteilt': [
-      promise === 'wasser' ? 'Zwei Hände am Henkel' : 'Nios erster Knoten',
+      promise === 'wasser' ? 'Ein Becher für Mera' : 'Nios erster Knoten',
       promise === 'wasser'
         ? 'Gestern habt ihr den Krug nach dem Essen zu dritt getragen. Heute schiebt Nio dir am Mahlstein einen kleinen Becher hin. „Der ist für Mera, ' +
           name +
@@ -55,7 +80,7 @@ function lastMorning(id, s, grain) {
         ? 'Tavi bringt den Nussbeutel zurück. Gestern hast du ihn gefüllt bei ihm abgegeben. Heute sitzt er mit seiner kleinen Schwester am Mahlstein. Nio rückt ein Stück. „Hier passt sie hin, ' +
           name +
           '.“'
-        : 'Als du gestern bei Tavis kleiner Schwester saßt, hat Tavi selbst Nüsse geholt. Heute legt er Nio zwei auf den Mahlstein. Nio schiebt eine zu dir. „Die knackst du, ' +
+        : 'Tavi hat gestern den Zweig gefunden, mit dem Nio den Haselplatz markiert hat. Heute legt er Nio zwei Haselnüsse auf den Mahlstein. Nio schiebt eine zu dir. „Die knackst du, ' +
           name +
           '.“',
     ],
@@ -77,9 +102,9 @@ function lastMorning(id, s, grain) {
     'Am Mahlstein',
     title,
     id,
-    caption,
+    captions[id],
     ['grinding', 'seed'],
-    [opening, ...forBreakfast(grain)],
+    [opening, ...forBreakfast(s, grain)],
     { ending: id },
   );
 }
@@ -204,14 +229,14 @@ export function sceneFor(id, s) {
         1,
         'Mittag',
         'Am Dorfzaun',
-        'Meras dicke Hand',
+        'Ein Stück vom Fladen',
         'mera',
-        'Am Dorfzaun reicht Mera dir etwas von ihrem Fladen.',
+        'Vor Ina und Mera liegen ein geteilter Fladen und Weidenruten.',
         ['landscape', 'pottery'],
         [
-          'Ina knotet ihr Schultertuch auf. Darin steckt ein Stück Fladen für ihre Mutter Mera. Mera bricht dir ein Stück ab. Ihre Hand ist so dick, dass sie die Finger kaum krümmen kann.',
+          'Ina knotet ihr Schultertuch auf. Darin steckt ein Stück Fladen für ihre Mutter Mera. Mera bricht dir ein Stück ab. Sie blickt vom leeren Krug zu den Weidenruten. „Wie soll ich das bloß alles schaffen?“',
           knownIna
-            ? 'Du erkennst Meras Krug. Deinen schiefen Fingerabdruck am Henkel sieht man immer noch. „' +
+            ? 'Du erkennst Meras Krug. Deinen schiefen Fingerabdruck am Rand sieht man immer noch. „' +
               name +
               ', wenn wir morgen bei uns Platz für euer Korn machen, wer hilft mir dann am Morgen danach?“'
             : 'Meras Wasserkrug ist leer. Neben ihr liegt ein Armvoll Weidenruten zum Flechten. „Wenn Ina morgen mit dir Platz für euer Korn macht, wer hilft mir dann am Morgen danach?“',
@@ -257,7 +282,7 @@ export function sceneFor(id, s) {
             'kinder-karte',
             { promise: 'nuesse' },
             'Tavis leerer Beutel',
-            'Tavi hat dir den Beutel mit dem geflickten Boden anvertraut. „Übermorgen früh, ' + name + '.“',
+            'Tavi hat dir seinen geflickten Beutel anvertraut. „Übermorgen früh, ' + name + '.“',
           ),
           choice(
             '„Übermorgen passe ich auf sie auf. Dann kannst du sammeln.“',
@@ -316,11 +341,11 @@ export function sceneFor(id, s) {
           bank
             ? 'Am Bach ist euch der Korb in den Schlamm gerutscht. Jetzt hebt ihr den Beutel heraus. Du drehst ihn um. Sogar unten ist das Tuch trocken. „Gut, dass du den zweiten Griff erwischt hast“, sagt Ina.'
             : 'Vor Meras Haus setzt ihr den Korb ab. Vom Hang her hört ihr noch den Bach. „Der kurze Weg klingt jetzt gut“, sagst du. Ina lacht und deutet auf den trockenen Korb. „Für den hier war unser Weg genau richtig.“',
-          'Drinnen ist das Brett voll mit Meras kleinen Töpfen. Sie hebt einen nach dem anderen in deinen Schoß. Unter dem letzten liegt ein Käfer. Mera bläst ihn weg. „So, ' +
+          'Drinnen stehen Meras Töpfe dicht an dicht auf dem Brett. „Hilfst du mir beim Umräumen, ' +
             name +
-            '. Hier schläft euer Korn.“',
+            '?“, fragt sie.',
         ],
-        forward('Die Gefäße für euer Korn holen', 'ina-schalen'),
+        { ...forward('Die Gefäße für euer Korn holen', 'ina-schalen'), discovery: true },
       );
 
     case 'kinder-ankunft':
@@ -332,18 +357,18 @@ export function sceneFor(id, s) {
         bank ? 'ankunft-kinder-ufer' : 'ankunft-kinder-hang',
         bank
           ? 'Am Bach tropft es noch von Nios Ärmel.'
-          : 'Unter dem Haselstrauch greifen Ela und Nio in das trockene Laub.',
+          : 'Zwischen den trockenen Blättern entdecken Ela und Nio braune Haselnüsse.',
         ['gather'],
         [
           bank
-            ? 'Am Ufer rutschte Nio von einem Stein. Ela zog ihn am Arm heraus. Du hältst Nio fest, während Ela das Wasser aus seinem Ärmel drückt. Jetzt hat er wieder eine Hand frei.'
+            ? 'Am Ufer rutschte Nio von einem Stein. Ela half ihm zurück auf den Weg. Jetzt ist er wieder bei euch. Er schüttelt den nassen Ärmel. Ein paar Tropfen landen auf deinen Zehen.'
             : 'Nach dem langen Hangweg setzt sich Nio ins Laub. Dort entdeckt er die ersten braunen Nüsse. Ela hockt sich zu ihm. Eine Nuss fällt ihr genau auf die Nasenspitze.',
-          'Du hältst Elas grünes Tuch auf. Nio pult drei Nüsse aus ihren Hüllen. Bald raschelt das ganze Tuch. Noch am Strauch knackt ihr die ersten. ' +
+          'Ela breitet ihr grünes Tuch aus. ' +
             (owesNuts
-              ? 'Tavis geflickten Beutel füllst du extra.'
-              : 'Für Tavi merkt ihr euch den schwersten Ast. Kein Zweig daran ist leer.'),
+              ? '„Erst sammeln wir fürs Abendessen, dann füllen wir Tavis Beutel.“'
+              : '„Merk dir einen guten Platz für Tavi. Morgen kann er selber sammeln.“'),
         ],
-        forward('Mit den Nüssen zu Mutter zurückkehren', 'kinder-schalen'),
+        { ...forward('Mit den Nüssen zu Mutter zurückkehren', 'kinder-schalen'), discovery: true },
       );
 
     case 'ina-schalen':
@@ -356,8 +381,8 @@ export function sceneFor(id, s) {
         bowls,
         ['storedGrain', 'seed'],
         [
-          'Nio ist mit Mutter nachgekommen. Ihr füllt das Korn aus dem Tragetuch in drei Gefäße. Ina teilt heute ihren Fladen mit euch. Die Essschale stellt ihr für euer Frühstück übermorgen zurück. Der Vorrat für die nächsten Tage kann hier auf dem Brett stehen. Die Saat kommt in den Topf mit den zwei Linien.',
-          '„Wie viele Hände voll mahlen wir dann?“, fragt Nio.',
+          'Mutter bringt Nio mit. Heute teilt Ina ihren Fladen mit euch. Auf Meras Brett ist Platz für drei Gefäße. In die Essschale kommt das Frühstück für übermorgen. Den Vorrat hebt ihr für später auf. Die Saat gehört in den Topf mit den zwei Linien.',
+          '„Wie viele Handvoll mahlen wir dann?“, fragt Nio.',
         ],
         look('gefaesse', 'ina-wort'),
       );
@@ -419,7 +444,7 @@ export function sceneFor(id, s) {
             'Eine neue Zeit',
             '„Dann bring Nio mit, ' +
               name +
-              '.“ Mera hat auf euch gewartet. Ihr seid nach dem Essen zusammen gekommen.',
+              '.“ Mera hat gewartet. Nach dem Essen seid ihr zusammen zu ihr gegangen.',
           ),
         ),
       );
@@ -429,9 +454,9 @@ export function sceneFor(id, s) {
         3,
         'Früher Morgen',
         'Auf Tavis Schwelle',
-        'Tavi hält die Hand auf',
-        'tavi',
-        threshold,
+        'Tavi wartet auf dich',
+        'tavi-wach',
+        'Tavis kleine Schwester ist wach. Sie schaut Nio an.',
         ['gather'],
         [
           owesNuts
@@ -452,9 +477,7 @@ export function sceneFor(id, s) {
             { kept: true },
             'Wie versprochen',
             owesNuts
-              ? '„Wir beide haben sie getragen, ' +
-                  name +
-                  '.“ Nio hat Tavi den Beutel selbst in die Hand gelegt.'
+              ? '„Wir beide haben sie getragen, ' + name + '.“ Nio hat Tavi den gefüllten Beutel überlassen.'
               : name + ' hat mit der Kleinen auf der Schwelle gesessen. Tavi konnte in Ruhe Nüsse sammeln.',
           ),
           choice(
@@ -481,10 +504,10 @@ export function sceneFor(id, s) {
           : 'Nach dem Essen seid ihr wie besprochen wieder da. Du und Ina tragt den Krug. Nio läuft mit einem Becher nebenher. „Gib mir auch ein bisschen Gewicht ab!“ Mera hört ihn schon von Weitem und lacht.';
       } else {
         help = s.kept
-          ? 'Du hältst die Weiden fest. Mera zieht die Schnur zu. Zum ersten Mal seit dem Regen kann sie mit einer Hand ein ganzes Bündel greifen. „Ab morgen krieg ich das allein hin, ' +
+          ? 'Mera nimmt eine Schnur aus dem geflickten Topf. Du hältst die Ruten fest, sie bindet sie zu einem Bündel. „Ab morgen krieg ich das allein hin, ' +
             name +
             '.“'
-          : 'Mera hat nach dem Essen noch auf euch gewartet. Du hältst die Weidenenden. Nio wickelt die Schnur herum und Mera zieht den Knoten zu. Allein wäre euch das Bündel dreimal auseinandergerutscht.';
+          : 'Mera hat nach dem Essen noch auf euch gewartet. Nio holt die Schnur aus dem geflickten Topf und wickelt sie um die Weiden. Mera zieht den Knoten zu. Allein wäre euch das Bündel dreimal auseinandergerutscht.';
       }
       return chapter(
         3,
@@ -493,8 +516,8 @@ export function sceneFor(id, s) {
         knowsWater ? 'Der erste Becher' : 'Der Knoten hält',
         knowsWater ? 'mera-wasser' : 'mera-weiden',
         knowsWater
-          ? 'Mera nimmt das Wasser in Empfang. Ina und Nio schauen zu.'
-          : 'Meras Hand liegt auf der Schnur. Die anderen halten die Weiden zusammen.',
+          ? 'Der volle Krug steht vor Nio, Ina und Mera. Daneben wartet ein Becher.'
+          : 'Nio und Mera betrachten das fest verschnürte Bündel Weidenruten.',
         ['pottery'],
         [
           help,
@@ -510,7 +533,7 @@ export function sceneFor(id, s) {
       let help;
       if (owesNuts) {
         help = s.kept
-          ? 'Du legst deine Hand unter Nios Faust. Zusammen haltet ihr den vollen Beutel hin. Nio lässt zuerst los. Tavi setzt sich mit seiner Schwester zum Knacken auf die Schwelle. „Wir bringen den Beutel morgen zurück.“'
+          ? 'Du setzt dich neben Nio. Er stellt den vollen Beutel auf die Bank. „Der ist für euch“, sagt er. Tavi setzt sich mit seiner Schwester zum Knacken auf die Schwelle. „Wir bringen den Beutel morgen zurück.“'
           : '„Wir knacken alles hier und teilen“, schlägt Nio vor. Tavi überlegt kurz. Dann breitet er Elas Tuch aus. Seine kleine Schwester sammelt einen Kern nach dem anderen ein. Nur die Schalen wirft sie dir vor die Füße.';
       } else {
         help = s.kept
@@ -521,10 +544,10 @@ export function sceneFor(id, s) {
       }
       const picture = 'kinder-' + (owesNuts ? 'nuesse' : 'wache') + (s.kept ? '-gehalten' : '-geteilt');
       const captions = {
-        'kinder-nuesse-gehalten': 'Zusammen reichen die Geschwister Tavi den Nussbeutel.',
+        'kinder-nuesse-gehalten': 'Tavis geflickter Nussbeutel steht wieder voll auf der Bank.',
         'kinder-nuesse-geteilt': 'Auf dem grünen Tuch liegen frisch geknackte Nusskerne.',
         'kinder-wache-gehalten': 'Die Kleine schläft auf deinem Knie. Tavi kommt vom Sammeln zurück.',
-        'kinder-wache-geteilt': 'Tavis Schwester fasst neben Nio zum ersten Mal an den Mahlstein.',
+        'kinder-wache-geteilt': 'Tavis Schwester legt die Hand auf den kleinen Reibstein. Nio schaut ihr zu.',
       };
       return chapter(
         3,

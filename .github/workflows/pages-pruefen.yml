@@ -15,11 +15,13 @@ jobs:
       BASE_URL: https://pytales-lernspiele.github.io/-Feuer-und-Feld-der-bergang-zum-Ackerbau-ca.-5500-v.-Chr.-Kl.-5-/
     steps:
       - uses: actions/checkout@v4
+      - name: Alle Kombinationen der Geschichte prüfen
+        run: node tests/spielgraph.mjs
       - name: Veröffentlichte Dateien mit dem Checkout vergleichen
         shell: bash
         run: |
           set -euo pipefail
-          for file in index.html spiel.js erzaehlung.js uebungen.js funde.js styles.css uebungen.css bilder/neu/ankunft-ina-{ufer,hang}.webp; do
+          for file in index.html spiel.js dorf.js erzaehlung.js uebungen.js funde.js styles.css uebungen.css bilder/neu/*.webp; do
             curl --fail --silent --show-error --retry 3 "${BASE_URL}${file}?stand=${GITHUB_SHA}" --output "$RUNNER_TEMP/online"
             cmp "$file" "$RUNNER_TEMP/online"
           done

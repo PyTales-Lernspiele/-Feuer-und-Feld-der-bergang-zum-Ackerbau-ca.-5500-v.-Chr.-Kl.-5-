@@ -1,5 +1,5 @@
 import { sceneFor } from '../erzaehlung.js';
-import { archaeology } from '../funde.js';
+import { archaeology, evidenceCards } from '../funde.js';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 
@@ -32,6 +32,16 @@ function visit(id, s, prev = []) {
       id + ': ' + scene.image,
     );
   if (scene.ending) {
+    const { food, seed, store } = s.exercise.gefaesse;
+    const [, meal, reserve] = scene.paragraphs;
+    assert.equal(meal.includes('leere Essschale') || meal.includes('Essschale ist leer'), !food);
+    assert.equal(reserve.includes('leere Vorratstopf'), !store);
+    assert.equal(reserve.includes('Saattopf ist leer') || reserve.includes('keine Saat mehr'), !seed);
+    if (food) assert(meal.includes(s.breakfast === 'teilen' ? 'Eins für dich' : 'zwei Linien'));
+    for (const card of evidenceCards(s)) {
+      assert(archaeology[card.source] && card.lines[card.answer] && card.hint && card.reason);
+      assert(existsSync(new URL('../bilder/neu/' + card.image + '.webp', import.meta.url)));
+    }
     ends.set(scene.ending, 1 + (ends.get(scene.ending) || 0));
     return;
   }
